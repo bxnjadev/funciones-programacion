@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funciones en Python</title>
+<meta name="claude:search" content="Apunte interactivo de funciones en Python para un curso de programación universitario. Explica funciones, parámetros, retorno, alcance de variables y funciones con vectores y matrices, con ejercicios resueltos y un visor que ejecuta cada programa paso a paso mostrando la pila de llamadas, la memoria y la salida. Incluye verdadero o falso y un quiz. Estilo de apunte de curso con barra lateral.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700&family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Idea de diseño: apunte de curso con barra lateral; cada ejemplo es un visor paso a paso con pila de llamadas, memoria y salida. */
+:root{
+  --bg:#f7f6f3; --surface:#ffffff; --ink:#1c2732; --muted:#566573; --line:#dedbd4;
+  --green:#17956c; --green-soft:#e1f4ec; --blue:#2478d0; --blue-soft:#e3effb; --mag:#a33bc4; --mag-soft:#f4e6fa;
+  --purple:#5b4fbb; --code-bg:#f1efea; --free:#e9e7e1; --free-ink:#8a8f94; --warn:#c2362f; --warn-soft:#fbe9e7;
+  --font-d:'Roboto Condensed','Arial Narrow',sans-serif; --font-b:'Roboto',system-ui,sans-serif; --font-m:'JetBrains Mono',Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161b; --surface:#1a2129; --ink:#e7ecf0; --muted:#9aa8b5; --line:#2c3742;
+  --green:#1fa97a; --green-soft:#12302a; --blue:#4ea1f3; --blue-soft:#142a40; --mag:#cf6ae8; --mag-soft:#2e1a38;
+  --purple:#9a8cf0; --code-bg:#141a20; --free:#232c35; --free-ink:#7d8a96; --warn:#ff7b72; --warn-soft:#3a1f1d; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#11161b; --surface:#1a2129; --ink:#e7ecf0; --muted:#9aa8b5; --line:#2c3742;
+  --green:#1fa97a; --green-soft:#12302a; --blue:#4ea1f3; --blue-soft:#142a40; --mag:#cf6ae8; --mag-soft:#2e1a38;
+  --purple:#9a8cf0; --code-bg:#141a20; --free:#232c35; --free-ink:#7d8a96; --warn:#ff7b72; --warn-soft:#3a1f1d; color-scheme:dark;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:17px;line-height:1.6}
+code,.mono{font-family:var(--font-m);font-size:.88em}
+p code,li code,td code,summary code,h3 code,.q code,.desc code{background:var(--code-bg);padding:.08em .38em;border-radius:5px;border:1px solid var(--line)}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
+
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0;max-width:1320px;margin:0 auto}
+nav.side{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line)}
+nav.side .brand{font-family:var(--font-d);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:15px;color:var(--purple);margin:0 0 4px}
+nav.side .brand-sub{font-size:13px;color:var(--muted);margin:0 0 20px;line-height:1.4}
+nav.side ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+nav.side a{display:flex;gap:10px;align-items:baseline;text-decoration:none;color:var(--ink);padding:6px 10px;border-radius:8px;font-size:14.5px;line-height:1.3}
+nav.side a .n{font-family:var(--font-d);font-weight:700;color:var(--muted);width:1.5em;flex:none}
+nav.side a:hover{background:var(--code-bg)}
+nav.side a.on{background:var(--green-soft);font-weight:500}
+nav.side a.on .n{color:var(--green)}
+.side-tools{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+main{padding:34px 40px 80px;min-width:0}
+.wrap{max-width:1040px;margin:0 auto}
+
+.hero{padding:6px 0 26px;border-bottom:1px solid var(--line);margin-bottom:30px}
+.eyebrow{font-family:var(--font-d);font-weight:500;letter-spacing:.16em;text-transform:uppercase;font-size:14px;color:var(--muted)}
+h1{font-family:var(--font-d);font-weight:700;text-transform:uppercase;letter-spacing:.07em;font-size:clamp(30px,5vw,46px);line-height:1.1;margin:6px 0 10px;color:var(--ink);text-wrap:balance}
+.hero p.lead{font-size:19px;max-width:62ch;margin:0 0 6px}
+.meta{color:var(--muted);font-size:15px}
+.how{margin:20px 0 0;padding:14px 18px;border-left:4px solid var(--green);background:var(--surface);border-radius:0 10px 10px 0;font-size:15.5px}
+.how b{font-weight:500;color:var(--green)}
+.agenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0 0;padding:0;list-style:none}
+.agenda li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.agenda b{font-family:var(--font-d);text-transform:uppercase;letter-spacing:.08em;font-size:15px;color:var(--purple)}
+.agenda span{font-size:14px;color:var(--muted);line-height:1.4}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0 0;padding:0;list-style:none}
+.plan li{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--mag);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column}
+.plan .d{font-family:var(--font-d);font-weight:700;font-size:22px;line-height:1.15}
+.plan .w{font-size:14px;color:var(--muted)}
+
+section.sec{padding-top:12px;margin-top:46px;scroll-margin-top:12px}
+h2{font-family:var(--font-d);font-weight:700;text-transform:uppercase;letter-spacing:.09em;font-size:clamp(24px,3.4vw,32px);margin:0 0 4px;display:flex;align-items:baseline;gap:14px;text-wrap:balance}
+h2 .n{color:var(--green);font-size:.8em}
+.sec-sub{color:var(--muted);margin:0 0 20px;font-size:16px}
+h3{font-family:var(--font-d);font-weight:700;text-transform:uppercase;letter-spacing:.07em;font-size:20px;margin:38px 0 8px;color:var(--ink);text-wrap:balance}
+h3::before{content:"";display:inline-block;width:10px;height:10px;background:var(--green);border-radius:2px;margin-right:10px;vertical-align:1px}
+h4{font-family:var(--font-d);text-transform:uppercase;letter-spacing:.08em;font-size:15px;margin:0 0 6px;color:var(--muted);font-weight:700}
+p{margin:0 0 12px;max-width:74ch}
+ul.b{margin:0 0 14px;padding-left:1.2em;max-width:74ch}
+ul.b li{margin:4px 0}
+ul.b li::marker{color:var(--green)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;align-items:start;margin:14px 0}
+.cols>*{min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0;overflow-x:auto}
+.card.alert{border-color:var(--mag);background:var(--mag-soft)}
+.card.alert h4{color:var(--mag)}
+.card.ok{border-color:var(--green)}
+.callout{margin:16px 0;padding:12px 16px;border-radius:10px;background:var(--purple);color:#fff;font-weight:500;text-align:center;letter-spacing:.02em}
+:root[data-theme="dark"] .callout{background:#3b3487}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .callout{background:#3b3487}}
+table.t{border-collapse:collapse;width:100%;font-size:15.5px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table.t th,table.t td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
+table.t th{font-family:var(--font-d);text-transform:uppercase;letter-spacing:.07em;font-size:14px;background:var(--code-bg)}
+.tw{overflow-x:auto}
+pre.static{font-family:var(--font-m);font-size:14px;line-height:1.55;background:var(--surface);border:1px solid var(--green);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:0}
+
+/* visor paso a paso */
+.rn{border:1px solid var(--line);background:var(--surface);border-radius:14px;margin:14px 0 22px;overflow:hidden}
+.rn-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;background:var(--code-bg);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.rn-title{font-family:var(--font-d);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:14px;color:var(--purple)}
+.rn-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0}
+.rn-left{padding:14px;border-right:1px solid var(--line);min-width:0;display:flex;flex-direction:column;gap:12px}
+.rn-right{padding:14px;min-width:0;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+@media (max-width:900px){.rn-grid{grid-template-columns:1fr}.rn-left{border-right:0;border-bottom:1px solid var(--line)}}
+.code{font-family:var(--font-m);font-size:13.5px;line-height:1.6;border:1px solid var(--green);border-radius:10px;background:var(--surface);max-height:470px;overflow:auto;padding:8px 0}
+.ln{display:flex;white-space:pre;padding:0 12px 0 0;border-left:4px solid transparent;min-width:max-content}
+.ln .no{display:inline-block;width:2.8em;text-align:right;padding-right:10px;color:var(--muted);user-select:none;flex:none;opacity:.7}
+.ln.cur{background:var(--green-soft);border-left-color:var(--green)}
+.ln.wait{background:var(--blue-soft);border-left-color:var(--blue)}
+.ln.err{background:var(--warn-soft);border-left-color:var(--warn)}
+.k{color:var(--purple);font-weight:700}.s{color:var(--green)}.nu{color:var(--blue)}.cm{color:var(--muted);font-style:italic}.bi{color:var(--mag);font-weight:700}.fn{color:var(--blue);font-weight:700}
+textarea{width:100%;font-family:var(--font-m);font-size:13.5px;line-height:1.55;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface);color:var(--ink);resize:vertical}
+textarea.codeed{min-height:300px;border-color:var(--blue)}
+textarea.inp{min-height:48px}
+.lbl{font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:14.5px;font-weight:500;padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-height:38px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover:not(:disabled){border-color:var(--green)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.btn.sm{padding:4px 10px;min-height:30px;font-size:13.5px}
+input[type=range]{flex:1;min-width:110px;accent-color:var(--green)}
+.count{font-family:var(--font-m);font-size:12.5px;color:var(--muted);white-space:nowrap}
+.desc{min-height:3.4em;padding:9px 12px;border-radius:10px;background:var(--blue-soft);border:1px solid var(--blue);font-size:15px;line-height:1.45}
+.desc.err{background:var(--warn-soft);border-color:var(--warn)}
+.desc.ret{background:var(--mag-soft);border-color:var(--mag)}
+.desc.call{background:var(--green-soft);border-color:var(--green)}
+
+/* pila de llamadas y memoria */
+.mem{display:flex;flex-direction:column;gap:12px}
+.mem-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mem-h h4{margin:0}
+.stack{display:flex;flex-direction:column;gap:8px}
+.fr{border:1.5px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.fr.top{border-color:var(--green)}
+.fr.new{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:translateY(-8px);opacity:.3}100%{transform:none;opacity:1}}
+.fr-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;padding:5px 10px;background:var(--code-bg);font-family:var(--font-m);font-size:13px;font-weight:700}
+.fr.top .fr-h{background:var(--green-soft)}
+.fr-h small{font-weight:400;color:var(--muted);font-family:var(--font-b);font-size:12px}
+.fr-b{padding:8px 10px;display:flex;flex-wrap:wrap;gap:7px;min-height:38px;align-items:center}
+.fr-b .none{color:var(--free-ink);font-size:13px;font-style:italic}
+.var{display:inline-flex;font-family:var(--font-m);font-size:13.5px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.var span{padding:3px 8px}
+.var .vn{background:var(--code-bg);color:var(--muted)}
+.var .vv{font-weight:700}
+.var .vv.ref{color:var(--blue)}
+.var .vv.fnv{color:var(--purple);font-weight:400}
+.var.chg{border-color:var(--mag);animation:chg .7s ease-out}
+.var.chg .vv{color:var(--mag)}
+@keyframes chg{0%{box-shadow:0 0 0 4px var(--mag-soft)}100%{box-shadow:none}}
+.heap{display:flex;flex-direction:column;gap:10px}
+.hp{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;background:var(--surface)}
+.hp-h{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px;font-size:12.5px;color:var(--muted)}
+.hp-h b{font-family:var(--font-d);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);font-size:13px}
+.chip{font-family:var(--font-m);font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--blue-soft);color:var(--blue);border:1px solid var(--blue);white-space:nowrap}
+.chip.f{background:var(--green-soft);color:var(--green);border-color:var(--green)}
+.arr-row{display:flex;gap:4px;flex-wrap:wrap}
+.cellw{display:flex;flex-direction:column;align-items:center;min-width:42px}
+.cell{min-width:42px;height:38px;padding:0 8px;display:flex;align-items:center;justify-content:center;background:var(--green);color:#fff;font-family:var(--font-m);font-size:14px;font-weight:700;border-radius:4px;white-space:pre}
+.cell.b{background:var(--blue)} .cell.m{background:var(--mag)}
+.ix{font-size:12px;color:var(--muted);font-family:var(--font-m);margin-top:2px}
+.mat{display:inline-grid;gap:4px;align-items:center;max-width:100%}
+.mat .hd{font-family:var(--font-m);font-size:12px;color:var(--muted);text-align:center}
+.legend{font-size:12px;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.con{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:22px 12px 10px;min-height:86px}
+.con .tag{position:absolute;top:-1px;left:14px;background:var(--code-bg);color:var(--muted);font-size:11.5px;font-family:var(--font-d);letter-spacing:.08em;text-transform:uppercase;padding:1px 10px;border:1px solid var(--line);border-top:0;border-radius:0 0 6px 6px}
+.con pre{margin:0;font-family:var(--font-m);font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow:auto}
+.con .er{color:var(--warn);font-weight:700}
+.con .hint{display:block;margin-top:6px;color:var(--muted);font-size:13px;font-family:var(--font-b);white-space:normal;font-weight:400}
+
+/* ejercicios y preguntas */
+.ej{margin:30px 0 8px;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.ej-h{display:flex;align-items:center;gap:14px;padding:14px 20px;background:var(--purple);color:#fff}
+:root[data-theme="dark"] .ej-h{background:#3b3487}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ej-h{background:#3b3487}}
+.ej-h .num{font-family:var(--font-d);font-weight:700;font-size:15px;letter-spacing:.12em;text-transform:uppercase;opacity:.85;white-space:nowrap}
+.ej-h h3{margin:0;color:#fff;font-size:20px}
+.ej-h h3::before{display:none}
+.ej-b{padding:18px 22px 6px}
+.ej-b ul,.ej-b ol{margin:0 0 12px;padding-left:1.3em}
+.ej-b li{margin:5px 0}
+.ej-b li::marker{color:var(--purple)}
+.ej-a{padding:4px 22px 18px}
+.ej-a .rn{margin:8px 0 8px}
+.ej-a ul.b{margin-top:8px}
+.q{margin:8px 0 6px;padding:11px 14px;border-radius:10px;background:var(--mag-soft);border:1px solid var(--mag);font-size:15.5px}
+.q b{color:var(--mag)}
+body.hide-sol .ej-a{display:none}
+details.reveal{margin:10px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+details.reveal>summary{cursor:pointer;padding:10px 16px;font-weight:500;color:var(--purple);list-style:none}
+details.reveal>summary::-webkit-details-marker{display:none}
+details.reveal>summary::before{content:"▸ ";color:var(--green)}
+details.reveal[open]>summary::before{content:"▾ "}
+details.reveal .in{padding:4px 16px 14px;border-top:1px solid var(--line)}
+.qbox{margin:14px 0;padding:14px 18px;border-radius:12px;border:1px solid var(--mag);background:var(--mag-soft)}
+.qbox .qh{font-family:var(--font-d);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:14px;color:var(--mag);margin-bottom:4px}
+.qbox pre.static{margin:10px 0;background:var(--surface)}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.opt{font:inherit;color:inherit;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;min-width:0}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt:disabled{cursor:default}
+.opt b{font-family:var(--font-d);color:var(--muted);min-width:1.2em}
+.opt span{min-width:0;overflow-wrap:anywhere}
+.opt.ok{border-color:var(--green);background:var(--green-soft)}
+.opt.no{border-color:var(--warn);background:var(--warn-soft)}
+.fb{margin-top:10px}
+.why{border-left:3px solid var(--mag);padding:2px 0 2px 12px}
+.why strong{color:var(--mag)}
+.vfrow{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.vfrow .opt{flex:1;min-width:140px;justify-content:center;font-weight:500}
+.score{font-family:var(--font-d);font-weight:700;letter-spacing:.05em;font-variant-numeric:tabular-nums}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;display:flex;align-items:center;gap:14px}
+.track{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--blue);transition:width .3s}
+.res{background:var(--surface);border:1.5px solid var(--blue);border-radius:14px;padding:22px;text-align:center;margin-top:16px}
+.res .big{font-family:var(--font-d);font-weight:700;font-size:56px;line-height:1}
+footer.end{margin-top:60px;padding:30px 0;border-top:1px solid var(--line);text-align:center}
+footer.end .qm{font-family:var(--font-d);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:28px}
+@media (max-width:1000px){
+  .layout{grid-template-columns:1fr}
+  nav.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  nav.side ol{flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.side a{border:1px solid var(--line);padding:5px 10px}
+  nav.side a .n{display:none}
+  .side-tools{flex-direction:row;flex-wrap:wrap}
+  main{padding:22px 16px 60px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="side" aria-label="Secciones">
+  <p class="brand">Funciones</p>
+  <p class="brand-sub">Programación · Prof. Benjamín Miranda<br>Universidad Católica del Norte</p>
+  <ol><li><a href="#inicio"><span class="n">0</span>Inicio</a></li><li><a href="#problema"><span class="n">1</span>El problema</a></li><li><a href="#concepto"><span class="n">2</span>Concepto de función</a></li><li><a href="#parametros"><span class="n">3</span>Parámetros y argumentos</a></li><li><a href="#retorno"><span class="n">4</span>Con y sin retorno</a></li><li><a href="#llamadas"><span class="n">5</span>Funciones que llaman funciones</a></li><li><a href="#alcance"><span class="n">6</span>Alcance de variables</a></li><li><a href="#arreglos"><span class="n">7</span>Funciones y arreglos</a></li><li><a href="#actividad"><span class="n">8</span>Actividad: la boleta</a></li><li><a href="#vf"><span class="n">9</span>Verdadero o falso</a></li><li><a href="#resueltos"><span class="n">10</span>Tres problemas resueltos</a></li><li><a href="#ejercicios"><span class="n">11</span>Ejercicios de funciones</a></li><li><a href="#quiz"><span class="n">12</span>Quiz final</a></li></ol>
+  <div class="side-tools">
+    <button class="btn sm" id="toggleSol" type="button" aria-pressed="false">Ocultar resoluciones</button>
+    <button class="btn sm" id="firstEx" type="button">Ir al primer ejercicio</button>
+  </div>
+</nav>
+<main><div class="wrap">
+<header class="hero" id="inicio">
+  <div class="eyebrow">Programación · UCN Antofagasta</div>
+  <h1>Programación: Funciones</h1>
+  <p class="lead">Todo el contenido de funciones en una sola página: los conceptos, los problemas resueltos y un visor para ver cómo se ejecuta cada programa línea por línea.</p>
+  <p class="meta">Profesor: Benjamín Miranda · Universidad Católica del Norte, Antofagasta</p>
+  <div class="how"><b>Cómo usar los ejemplos.</b> En cada visor, <b>Siguiente</b> ejecuta una línea (verde: la línea que se acaba de ejecutar; azul: la llamada que espera). La <b>Pila de llamadas</b> muestra el programa principal y cada función que está en ejecución, con sus variables. Los <b>vectores</b> se muestran aparte: si dos variables apuntan al mismo vector, verás las dos etiquetas en un solo cuadro (azul: se leyó, magenta: se escribió). <b>Salida</b> muestra lo que despliega el programa. Puedes cambiar los datos de entrada o pulsar <b>Editar código</b> y probar tus propias versiones.</div>
+  <h4 style="margin-top:22px">En esta presentación veremos</h4>
+  <ul class="agenda"><li><b>Concepto</b><span>qué es una función y cómo se ejecuta</span></li><li><b>Parámetros</b><span>argumentos y parámetros</span></li><li><b>Retorno</b><span>con y sin return</span></li><li><b>Alcance</b><span>variables locales y globales</span></li><li><b>Arreglos</b><span>vectores y matrices en funciones</span></li><li><b>Ejercicios</b><span>resueltos y con ejecución</span></li></ul>
+</header><section class="sec" id="problema">
+<h2><span class="n">1</span>Una boleta con una línea repetida</h2>
+<p class="sec-sub">Por qué conviene escribir una tarea una sola vez y usarla muchas veces.</p>
+<p>Este programa despliega una boleta de supermercado. Fíjate en la línea de signos <code>=</code>: está copiada cinco veces.</p>
+<div class="rn-host" data-ex="boleta-repetida" data-title="La misma línea, copiada cinco veces"></div>
+<div class="qbox"><div class="qh">Pregunta 1 · 2 min · levanten la mano</div><p style="margin:0;font-weight:500">Ahora la línea debe ser de guiones (-). ¿Cuántas líneas hay que cambiar?</p>
+<details class="reveal"><summary>Ver respuesta</summary><div class="in"><p><b>5 líneas</b>: una por cada copia. Si se olvida una, la boleta queda dispareja y Python no avisa. Con 20 copias habría que cambiar 20 líneas, una por una. Lo mejor sería escribir la línea una sola vez y usarla cinco veces.</p></div></details></div>
+<h3>Escribirla una vez</h3>
+<p>Se escribe una sola vez, con un nombre (<code>mostrar_linea</code>), y se usa cinco veces escribiendo ese nombre con paréntesis. Si ahora quieres guiones, se cambia <b>una sola línea</b>.</p>
+<div class="rn-host" data-ex="boleta-funcion" data-title="Definir mostrar_linea() y llamarla"></div>
+<h3>¿Y si las líneas difieren?</h3>
+<p>Algunas líneas deben ser de <code>=</code> y otras de <code>-</code>. El símbolo se entrega entre paréntesis: es un <b>parámetro</b>.</p>
+<div class="rn-host" data-ex="boleta-param" data-title="Con parámetro: mostrar_linea(simbolo)"></div>
+<h3>Eso es una función</h3>
+<div class="cols">
+<pre class="static">def mostrar_linea():
+    print(&quot;========================&quot;)
+
+mostrar_linea()</pre>
+<div class="card ok"><h4>Las tres partes</h4><ul class="b"><li><b>La primera línea:</b> <code>def</code>, el nombre, paréntesis y dos puntos.</li><li><b>El cuerpo:</b> las líneas con sangría; lo que hace la función.</li><li><b>La llamada:</b> el nombre con paréntesis; ejecuta el cuerpo.</li></ul></div></div>
+<div class="callout">Función: un bloque de código con nombre, que se escribe una vez y se usa cuantas veces se necesite.</div>
+<div class="card"><h4>Al terminar deberías poder…</h4><ul class="b"><li><b>Dividir</b> un programa en un programa principal que coordina y funciones que resuelven cada parte.</li><li><b>Escribir</b> funciones con <code>def</code>, parámetros y <code>return</code>, y llamarlas con sus argumentos.</li><li><b>Distinguir</b> una función que retorna un valor de una que solo realiza una acción.</li></ul></div>
+</section>
+<section class="sec" id="concepto">
+<h2><span class="n">2</span>Concepto de función</h2>
+<p class="sec-sub">Cómo se ejecuta un programa con funciones: salta y vuelve.</p>
+<h3>Dividir para conquistar</h3>
+<p>En la Unidad 2 dividimos el problema de la boleta en ramas de un árbol. Cada rama ahora es una función, y el programa principal las llama en orden.</p>
+<div class="tw"><table class="t"><thead><tr><th>Rama (Unidad 2)</th><th>Función (Unidad 4)</th></tr></thead><tbody>
+<tr><td>Lectura</td><td><code>pedir_entero</code></td></tr><tr><td>Cálculo</td><td><code>calcular_subtotal</code></td></tr><tr><td>Descuento</td><td><code>aplicar_descuento</code></td></tr><tr><td>Impresión</td><td><code>mostrar_boleta</code></td></tr></tbody></table></div>
+<p style="margin-top:10px">Cada función se escribe y se prueba por separado; un cambio se hace en un solo lugar.</p>
+<h3>Cómo se ejecuta: salta y vuelve</h3>
+<div class="rn-host" data-ex="saludar" data-title="Ruteo: el programa salta a la función y vuelve"></div>
+<p><b>Orden de ejecución:</b> 1) <code>print("Abriendo la caja...")</code>, 2) <code>saludar()</code> salta al cuerpo, 3) y 4) los dos <code>print</code> de adentro, 5) vuelve y ejecuta <code>print("Caja lista")</code>. Observa en el visor cómo aparece una <b>nueva tarjeta</b> en la pila de llamadas mientras la función se ejecuta, y desaparece cuando termina.</p>
+<div class="card ok"><h4>Para recordar</h4><ul class="b"><li><code>def</code> solo <b>guarda</b> la función: aún no se ejecuta.</li><li>La llamada <code>saludar()</code> salta a su cuerpo.</li><li>Al terminar, <b>vuelve</b> a la línea que sigue a la llamada.</li></ul></div>
+<div class="qbox"><div class="qh">Pregunta 2 · 2 minutos · con quien tienes al lado</div><p style="margin:0;font-weight:500">¿Qué despliega este programa?</p><pre class="static">def despedir():
+    print(&quot;Gracias por su compra&quot;)
+
+print(&quot;Total:&quot;, 5990)</pre>
+<div class="opts" style="margin-top:6px"><div class="opt"><b>A</b><span>Solo «Total: 5990»</span></div><div class="opt"><b>B</b><span>«Total: 5990» y el agradecimiento</span></div><div class="opt"><b>C</b><span>Un error</span></div></div>
+<details class="reveal"><summary>Ver respuesta</summary><div class="in"><p><b>Solo «Total: 5990»</b>: definir una función no la ejecuta. La función se ejecuta cada vez que se llama, y solo entonces.</p><div class="rn-host" data-ex="despedir-no-llama" data-title="Sin llamar a despedir()"></div><div class="rn-host" data-ex="despedir-llama" data-title="Llamando a despedir() dos veces"></div></div></details></div>
+<h3>Las funciones se pueden llamar muchas veces</h3>
+<div class="rn-host" data-ex="dos-llamadas" data-title="Tres llamadas, un solo def"></div>
+<div class="card alert"><h4>Cuidado con el orden</h4><p style="margin:0">Python lee el archivo de arriba hacia abajo: una función debe estar <b>definida antes</b> de la línea que la llama.</p></div>
+<div class="rn-host" data-ex="llamar-antes" data-title="Llamar a una función antes de definirla"></div>
+</section>
+<section class="sec" id="parametros">
+<h2><span class="n">3</span>Parámetros y argumentos</h2>
+<p class="sec-sub">Cómo se entregan datos a una función.</p>
+<h3>Las partes de una función</h3>
+<pre class="static">def calcular_subtotal(precio, cantidad):
+    subtotal = precio * cantidad
+    return subtotal
+
+monto = calcular_subtotal(1990, 3)</pre><div class="rn-host" data-ex="partes" data-title="Argumentos que se copian en los parámetros"></div>
+<div class="cols"><div class="card"><h4>Argumentos (la llamada)</h4><p style="margin:0"><code>1990</code> y <code>3</code>: los valores que se entregan al llamar.</p></div>
+<div class="card"><h4>Parámetros (la función)</h4><p style="margin:0"><code>precio = 1990</code> y <code>cantidad = 3</code>: las variables que los reciben. Se copian <b>en orden</b>.</p></div></div>
+<p><code>return</code> entrega 5970 y la llamada se reemplaza por ese valor: <code>monto = 5970</code>. En el visor, la tarjeta de la función muestra los parámetros recién creados.</p>
+<h3>Ya usaban funciones</h3>
+<p><code>print</code>, <code>input</code>, <code>len</code>, <code>int</code>, <code>float</code>, <code>str</code>, <code>round</code> y <code>range</code> son funciones que Python ya trae escritas: se llaman con argumentos y algunas retornan un valor.</p>
+<div class="rn-host" data-ex="ya-usaban" data-title="Funciones que ya conocías"></div>
+<h3>Los argumentos se copian por posición</h3>
+<div class="qbox"><div class="qh">Pregunta 3 · 3 minutos · con quien tienes al lado</div><p style="margin:0;font-weight:500">¿Qué despliegan los dos print?</p><pre class="static">def descontar(total, porcentaje):
+    return total - total * porcentaje // 100
+
+print(descontar(5000, 10))
+print(descontar(10, 5000))</pre>
+<div class="opts" style="margin-top:6px"><div class="opt"><b>A</b><span>4500 y 4500</span></div><div class="opt"><b>B</b><span>4500 y -490</span></div><div class="opt"><b>C</b><span>Un error</span></div></div>
+<details class="reveal"><summary>Ver respuesta</summary><div class="in"><p><b>4500 y -490</b>: los argumentos se copian por posición, no por nombre. Python no sabe qué es un total y qué es un porcentaje: solo ve el orden.</p><div class="rn-host" data-ex="orden-args" data-title="Ruteo de descontar"></div></div></details></div>
+<h3>Un argumento por cada parámetro</h3>
+<p>Si faltan o sobran argumentos, Python se detiene con un <code>TypeError</code>:</p>
+<div class="cols"><div class="rn-host" data-ex="args-faltan" data-title="Falta un argumento"></div><div class="rn-host" data-ex="args-sobran" data-title="Sobra un argumento"></div></div>
+</section>
+<section class="sec" id="retorno">
+<h2><span class="n">4</span>Con retorno y sin retorno</h2>
+<p class="sec-sub">Entregar un valor no es lo mismo que desplegarlo.</p>
+<h3>Con retorno: entrega un valor</h3>
+<ul class="b"><li><code>return</code> termina la función y entrega el valor.</li><li>La llamada se usa como un valor: en una asignación, en un <code>print</code> o en un <code>if</code>.</li></ul>
+<div class="rn-host" data-ex="con-retorno" data-title="descontar retorna un valor"></div>
+<h3>Sin retorno: solo realiza una acción</h3>
+<ul class="b"><li><b>Se llama sola</b>, en su propia línea, como <code>print</code>.</li><li><b>No tiene <code>return</code></b>: si se guarda el resultado, queda <code>None</code>.</li><li>En otros lenguajes se llaman funciones <i>void</i>.</li></ul>
+<div class="rn-host" data-ex="sin-retorno" data-title="mostrar_encabezado no retorna nada"></div>
+<div class="qbox"><div class="qh">Pregunta 4 · 3 minutos · con quien tienes al lado</div><p style="margin:0;font-weight:500">¿Qué pasa al ejecutar este programa?</p><pre class="static">def calcular_iva(neto):
+    print(neto * 19 // 100)
+
+iva = calcular_iva(10000)
+total = 10000 + iva
+print(&quot;Total:&quot;, total)</pre>
+<div class="opts" style="margin-top:6px"><div class="opt"><b>A</b><span>Despliega «Total: 11900»</span></div><div class="opt"><b>B</b><span>Despliega 1900 y se cae</span></div><div class="opt"><b>C</b><span>Despliega «Total: 10000»</span></div></div>
+<details class="reveal"><summary>Ver respuesta</summary><div class="in"><p><b>Despliega 1900 y se cae</b>: <code>iva</code> quedó en <code>None</code>. Desplegar un valor no es entregarlo: quien llama solo recibe lo que va en el <code>return</code>.</p><div class="rn-host" data-ex="iva-print" data-title="Así no: print"></div><div class="rn-host" data-ex="iva-return" data-title="Así sí: return"></div></div></details></div>
+<h3><code>return</code> termina la función</h3>
+<p>Lo que esté después de un <code>return</code> no se ejecuta. Una función puede tener varios <code>return</code> (por ejemplo, dentro de un <code>if</code>); se ejecuta el primero que se alcance.</p>
+<div class="cols"><div class="rn-host" data-ex="return-termina" data-title="Después de return no se ejecuta nada"></div><div class="rn-host" data-ex="return-varios" data-title="Varios return en una función"></div></div>
+</section>
+<section class="sec" id="llamadas">
+<h2><span class="n">5</span>Una función puede llamar a otra</h2>
+<p class="sec-sub">Las funciones se combinan: la pila de llamadas crece y decrece.</p>
+<p><code>mostrar_linea</code> llama a <code>calcular_subtotal</code>. En el visor, mira la pila: primero está el programa principal, luego <code>mostrar_linea</code> y, sobre ella, <code>calcular_subtotal</code>. Cada una espera a que la de arriba termine.</p>
+<div class="rn-host" data-ex="llama-otra" data-title="mostrar_linea llama a calcular_subtotal"></div>
+<div class="callout">Las <code>def</code> van arriba; el programa principal, al final del archivo</div>
+<div class="card alert"><h4>Si el programa principal queda arriba</h4><p style="margin:0 0 8px">Cuando la llamada ocurre antes de que se ejecute el <code>def</code> de la función que necesita, Python no la conoce todavía:</p><div class="rn-host" data-ex="def-despues" data-title="El programa principal antes de las definiciones"></div></div>
+</section>
+<section class="sec" id="alcance">
+<h2><span class="n">6</span>Alcance de variables</h2>
+<p class="sec-sub">Cada función tiene sus propias variables, que desaparecen al terminar.</p>
+<p>Una variable creada <b>dentro</b> de una función es <b>local</b>: existe solo mientras la función se ejecuta. Una variable creada <b>fuera</b>, en el programa principal, es <b>global</b>. En el visor se ve en tarjetas distintas de la pila.</p>
+<h3>Mismo nombre, variables distintas</h3>
+<div class="rn-host" data-ex="alc-mismo" data-title="total global y total local"></div>
+<div class="callout">El <code>total</code> de adentro no cambia el de afuera</div>
+<h3>La variable de adentro no existe afuera</h3>
+<div class="rn-host" data-ex="alc-local" data-title="subtotal solo existe dentro de calcular"></div>
+<h3>Los parámetros también son locales</h3>
+<p>El parámetro es una copia del valor: cambiarlo adentro no cambia la variable de afuera.</p>
+<div class="rn-host" data-ex="alc-parametro" data-title="duplicar no cambia x"></div>
+<h3>Leer una variable de afuera</h3>
+<p>Una función puede <b>leer</b> una variable global si no tiene una local con ese nombre (por ejemplo, una constante como <code>IVA</code>).</p>
+<div class="rn-host" data-ex="alc-leer-global" data-title="Leer una global"></div>
+<h3>Pero no se puede modificar sin más</h3>
+<p>Al asignar a un nombre dentro de la función, Python lo trata como local en <b>toda</b> la función; por eso leerlo antes de asignarlo falla.</p>
+<div class="rn-host" data-ex="alc-unbound" data-title="UnboundLocalError"></div>
+<p>Con <code>global</code> se le dice a Python que ese nombre es el de afuera. Es posible, pero en este curso la regla es otra:</p>
+<div class="rn-host" data-ex="alc-global" data-title="Con global funciona, pero no se recomienda"></div>
+<div class="callout">Lo que una función necesita entra por parámetros; lo que entrega sale por <code>return</code></div>
+</section>
+<section class="sec" id="arreglos">
+<h2><span class="n">7</span>Funciones y arreglos</h2>
+<p class="sec-sub">Los vectores entran a las funciones sin copiarse.</p>
+<p>Con los números pasa lo que vimos: el parámetro es una copia. Con los vectores es distinto: la función recibe <b>el mismo vector</b>. En el visor, las dos variables (<code>datos</code> afuera y <code>v</code> adentro) apuntan a un único <b>Vector A</b>.</p>
+<h3>Modificar un vector sin return</h3>
+<div class="rn-host" data-ex="arr-modifica" data-title="poner_cero modifica el vector de afuera"></div>
+<div class="card ok"><p style="margin:0">Si la función cambia las <b>casillas</b> del vector que recibió, el cambio se ve afuera. No necesita <code>return</code>.</p></div>
+<h3>Reasignar no es modificar</h3>
+<div class="rn-host" data-ex="arr-reasigna" data-title="llenar no cambia el vector de afuera"></div>
+<div class="card alert"><p style="margin:0"><code>v = [0, 0, 0]</code> crea un vector <b>nuevo</b>, y el nombre <code>v</code> pasa a apuntar a él; el vector original queda intacto. Compara las dos imágenes de memoria.</p></div>
+<h3>Crear y retornar un vector</h3>
+<p>Cuando la función crea un vector nuevo, la forma de entregarlo es con <code>return</code>.</p>
+<div class="rn-host" data-ex="arr-retorna" data-title="crear_ceros retorna un vector"></div>
+<h3>Vectores que entran como datos</h3>
+<p>Una función que recorre un vector sirve para cualquier vector: no sabe si son notas o pasos.</p>
+<div class="rn-host" data-ex="arr-promedio" data-title="calcular_promedio con dos vectores distintos"></div>
+<h3>Posición en vez de valor</h3>
+<p>Retornar la <b>posición</b> del mayor permite obtener, con vectores paralelos, el nombre y el valor.</p>
+<div class="rn-host" data-ex="arr-posicion" data-title="posicion_mayor con vectores paralelos"></div>
+<h3>Matrices</h3>
+<p>Una función puede recibir una matriz y la fila que debe revisar: <code>m[f][c]</code> recorre las columnas de esa fila.</p>
+<div class="rn-host" data-ex="arr-matriz" data-title="suma_fila con una matriz"></div>
+</section>
+<section class="sec" id="actividad">
+<h2><span class="n">8</span>Actividad: la boleta del almacén</h2>
+<p class="sec-sub">20 minutos · en parejas · actividad_almacen.py</p>
+<div class="ej"><div class="ej-h"><span class="num">Actividad</span><h3>La boleta del almacén</h3></div><div class="ej-b"><p>Un almacén calcula el total de una venta con descuento y despliega la boleta. Escribe las funciones que el programa principal necesita, sin modificarlo.</p></div><div class="ej-a"><h4>Resolución</h4><div class="rn-host" data-ex="actividad" data-title="Solución: dos funciones que retornan y una que despliega"></div></div></div>
+<p style="margin-top:12px">La función <code>pedir_entero</code> ya está escrita en el archivo, igual que el programa principal:</p>
+<pre class="static"># Programa principal (ya está escrito)
+precio = pedir_entero(&quot;Precio: &quot;, 1, 99999)
+cantidad = pedir_entero(&quot;Cantidad: &quot;, 1, 99)
+subtotal = calcular_subtotal(precio, cantidad)
+total = aplicar_descuento(subtotal)
+mostrar_boleta(subtotal, total)</pre>
+<h4 style="margin-top:12px">Escriban las tres funciones que faltan</h4>
+<ul class="b"><li><code>calcular_subtotal</code>: retorna precio por cantidad.</li><li><code>aplicar_descuento</code>: retorna el subtotal con 10 % menos si es de $20.000 o más.</li><li><code>mostrar_boleta</code>: despliega subtotal, descuento y total; <b>no retorna</b>.</li></ul>
+<h4>Ejemplo de ejecución (no es parte de la respuesta)</h4><pre class="static">Precio: 12990
+Cantidad: 2
+Subtotal: 25980
+Descuento: 2598
+Total: 23382</pre>
+</section>
+<section class="sec" id="vf"><h2><span class="n">9</span>Verdadero o falso</h2><p class="sec-sub">Siete afirmaciones sobre funciones y arreglos.</p><p>Decide si cada afirmación es verdadera o falsa. En las que tienen código, ejecútalo mentalmente, línea por línea; después, el visor te deja comprobarlo.</p><div class="vf" data-q='{"n": 1, "s": "Este programa despliega [0, 0, 0].", "a": true, "w": "La función cambia las casillas del mismo vector que recibió, por eso el cambio se ve afuera aunque no tenga return.", "prog": "vf1", "code": "def poner_cero(v):\n    for i in range(len(v)):\n        v[i] = 0\n\ndatos = [1, 2, 3]\nponer_cero(datos)\nprint(datos)"}'></div><div class="vf" data-q='{"n": 2, "s": "Este programa despliega 10.", "a": false, "w": "El parámetro n es una copia del número: duplicarlo adentro no cambia x afuera. Despliega 5.", "prog": "vf2", "code": "def duplicar(n):\n    n = n * 2\n\nx = 5\nduplicar(x)\nprint(x)"}'></div><div class="vf" data-q='{"n": 3, "s": "Este programa despliega [0, 0, 0].", "a": false, "w": "v = [0, 0, 0] crea un vector nuevo solo para la función; no modifica las casillas del vector original. Despliega [1, 2, 3].", "prog": "vf3", "code": "def llenar(v):\n    v = [0, 0, 0]\n\ndatos = [1, 2, 3]\nllenar(datos)\nprint(datos)"}'></div><div class="vf" data-q='{"n": 4, "s": "Una función que recibe un vector debe retornarlo para que los cambios que haga se vean en el programa principal.", "a": false, "w": "Si la función modifica las casillas del vector que recibió, el cambio se ve afuera sin necesidad de return.", "prog": null, "code": null}'></div><div class="vf" data-q='{"n": 5, "s": "Este programa despliega 7.", "a": false, "w": "La función retorna la posición del mayor, no el valor. El 7 está en la posición 1.", "prog": "vf5", "code": "def posicion_mayor(v):\n    pos = 0\n    for i in range(1, len(v)):\n        if v[i] > v[pos]:\n            pos = i\n    return pos\n\nnotas = [4, 7, 5]\nprint(posicion_mayor(notas))"}'></div><div class="vf" data-q='{"n": 6, "s": "Si el valor aparece más de una vez, esta función retorna la posición de su primera aparición.", "a": false, "w": "El ciclo no se detiene al encontrarlo: sigue y deja la última posición. Con [3, 5, 3] retorna 2, no 0.", "prog": "vf6", "code": "def buscar(v, x):\n    pos = -1\n    for i in range(len(v)):\n        if v[i] == x:\n            pos = i\n    return pos\n\nprint(buscar([3, 5, 3], 3))"}'></div><div class="vf" data-q='{"n": 7, "s": "Este programa despliega 15.", "a": true, "w": "len(m[i]) es la cantidad de columnas de la fila i: suma 4 + 5 + 6 = 15.", "prog": "vf7", "code": "def suma_fila(m, i):\n    s = 0\n    for j in range(len(m[i])):\n        s = s + m[i][j]\n    return s\n\nm = [[1, 2, 3], [4, 5, 6]]\nprint(suma_fila(m, 1))"}'></div></section>
+<section class="sec" id="resueltos">
+<h2><span class="n">10</span>Tres problemas resueltos</h2>
+<p class="sec-sub">Problemas completos organizados en funciones: decide cuáles necesitas, qué recibe cada una y si retorna o despliega.</p>
+<div class="ej"><div class="ej-h"><span class="num">Ejercicio 1</span><h3>Pasos de la semana</h3></div><div class="ej-b"><p>Una persona anota cuántos pasos caminó cada día de la semana y quiere saber cómo le fue. Escriba un programa que solicite los pasos de cada día, de lunes a domingo; cada valor debe estar entre 0 y 50.000 y, si no lo está, se vuelve a solicitar. Luego, debe desplegar el promedio de pasos, el nombre y los pasos de cada día que superó el promedio, el día con más pasos y el día con menos pasos.</p><p><b>Organice la solución en funciones.</b></p></div><div class="ej-a"><h4>Resolución</h4><div class="rn-host" data-ex="pasos" data-title="Pasos de la semana (el 60000 se rechaza y se vuelve a pedir)"></div><ul class="b"><li><b><code>pedir_entero</code> ya existía:</b> es la de la clase anterior, sin cambios.</li><li><b>El mensaje sale del vector:</b> <code>dias[i] + ": "</code> pide «Lunes: », «Martes: »…</li><li><b><code>calcular_promedio</code> recibe cualquier vector:</b> no sabe que son pasos; sirve para otros datos.</li><li><b><code>posicion_mayor</code> y <code>posicion_menor</code> retornan la posición:</b> con ella se obtienen el nombre del día y sus pasos. Son casi iguales: cambia el valor inicial y el signo de la comparación.</li><li><b>Dos vectores paralelos:</b> <code>dias[i]</code> y <code>pasos[i]</code> hablan del mismo día. <code>mostrar_sobre</code> recibe el límite, despliega y no retorna nada.</li></ul></div></div><div class="ej"><div class="ej-h"><span class="num">Ejercicio 2</span><h3>Terminal de buses</h3></div><div class="ej-b"><p>Un terminal vende pasajes para los buses que salen hoy. Cada bus va a un destino distinto y tiene entre 20 y 60 asientos. Escriba un programa que solicite la cantidad de buses y, de cada uno, su destino y sus asientos. Luego, debe mostrar un menú que se repite hasta elegir Salir:</p><ul class="plain"><li><b>Vender pasajes:</b> solicita el destino y la cantidad. Si el destino no existe o no quedan asientos suficientes, despliega un mensaje y no vende.</li><li><b>Ver ocupación:</b> despliega cada destino con su porcentaje de ocupación.</li><li><b>Bus más lleno:</b> despliega el destino con mayor porcentaje de ocupación.</li><li><b>Salir.</b></li></ul></div><div class="ej-a"><h4>Resolución</h4><div class="rn-host" data-ex="buses" data-title="Terminal de buses: tres buses y un menú"></div><ul class="b"><li><b><code>cargar_buses</code> no retorna:</b> llena los dos vectores que recibe, ya creados.</li><li><b><code>buscar_destino</code> retorna -1</b> si el destino no está; se detiene al encontrarlo.</li><li><b><code>vender</code> reutiliza <code>buscar_destino</code></b> (una función llama a otra) y cambia <code>vendidos</code> sin return: el vector del programa principal queda actualizado.</li><li><b>Los libres no se guardan:</b> se calculan con la capacidad menos los vendidos.</li><li><b><code>porcentaje</code> se reutiliza</b> en dos opciones del menú; el más lleno se decide por porcentaje, no por pasajes vendidos.</li><li><b>Cada opción es una llamada:</b> el <code>while</code> solo decide a quién llamar. <code>mostrar_menu</code> evita repetir el menú.</li></ul></div></div><div class="ej"><div class="ej-h"><span class="num">Ejercicio 3</span><h3>Selección de ayudantes</h3></div><div class="ej-b"><p>Postulan n estudiantes a k cupos de ayudante. De cada uno se conoce su nombre, su promedio general y sus notas en Cátedra 1, Cátedra 2, Cátedra 3 y Examen, que pesan 20 %, 20 %, 25 % y 35 %. Un postulante califica si su nota del ramo (ponderada) es 5,0 o más y no tiene ninguna evaluación bajo 4,0. Su puntaje es el 60 % de la nota del ramo más el 40 % del promedio general.</p><p>Escriba un programa que solicite n, k (entre 1 y n) y los datos de cada postulante (notas entre 1,0 y 7,0). Debe desplegar los seleccionados, de mayor a menor puntaje, y luego los demás con su motivo: nota del ramo bajo 5,0, evaluación bajo 4,0 o sin cupo. <b>No se pueden usar <code>max</code> ni <code>sort</code>.</b></p></div><div class="ej-a"><h4>Resolución</h4><div class="rn-host" data-ex="ayudantes" data-title="Cuatro postulantes y un cupo"></div><ul class="b"><li><b><code>pedir_real</code> es <code>pedir_entero</code> con <code>float</code>:</b> las notas tienen decimales.</li><li><b>La matriz se llena por fila:</b> <code>i</code> es el postulante y <code>j</code> la evaluación; <code>evals</code> da el mensaje con el mismo índice <code>j</code>.</li><li><b><code>nota_ramo</code>, <code>tiene_roja</code> y <code>motivo</code> reciben la fila <code>i</code>:</b> recorren solo las columnas de ese postulante. <code>pesos</code> es paralelo a las columnas.</li><li><b><code>motivo</code> retorna ""</b> si califica: se usa al calcular puntajes y al mostrar a los demás.</li><li><b>Puntaje 0 si no califica:</b> quien califica tiene al menos 3,4. <code>elegido</code> marca a los ya elegidos para que el siguiente mejor sea otro.</li><li><b>Sin ordenar:</b> k veces se busca al mejor que queda y se marca. <code>posicion_mejor</code> retorna -1 si no queda nadie.</li><li><b>La matriz se crea en una línea:</b> <code>[[0] * 4 for f in range(n)]</code>, con una fila por postulante.</li></ul></div></div>
+</section>
+<section class="sec" id="ejercicios">
+<h2><span class="n">11</span>Ejercicios de funciones</h2>
+<p class="sec-sub">Tres ejercicios cortos para practicar retorno, despliegue y vectores paralelos.</p>
+<div class="ej"><div class="ej-h"><span class="num">Ejercicio 1</span><h3>Largo de una cadena</h3></div><div class="ej-b"><p>Escriba una función que reciba una cadena <code>r</code> y retorne una categoría según su cantidad de caracteres: <b>Grande</b> (20 o más), <b>Mediana</b> (de 15 a 19) o <b>Pequeña</b> (menos de 15). Luego, escriba un programa principal que pida una cadena, llame a la función y despliegue la categoría.</p></div><div class="ej-a"><h4>Resolución</h4><div class="rn-host" data-ex="ej-cadena" data-title="clasificar_cadena(r)"></div><ul class="b"><li><b>Retorna la categoría</b>, no la despliega: el programa principal decide qué hacer con ella.</li><li><b>Se pregunta de mayor a menor:</b> si se partiera por <code>largo &gt;= 15</code>, una cadena de 25 caracteres quedaría «Mediana».</li><li><b>Casos límite:</b> 14 es «Pequeña»; 15 y 19, «Mediana»; 20, «Grande».</li></ul></div></div><div class="ej"><div class="ej-h"><span class="num">Ejercicio 2</span><h3>Posiciones de un valor</h3></div><div class="ej-b"><p>Escriba una función que reciba un vector <code>v</code> y un valor <code>k</code>, y despliegue todas las posiciones del vector donde se encuentra <code>k</code>. Si <code>k</code> no está, debe desplegar un mensaje indicándolo. Luego, escriba un programa principal que cree un vector, pida el valor <code>k</code> y llame a la función.</p></div><div class="ej-a"><h4>Resolución</h4><div class="rn-host" data-ex="ej-posiciones" data-title="mostrar_posiciones(v, k)"></div><ul class="b"><li><b>Recorre todo el vector, sin <code>break</code>:</b> se necesitan todas las posiciones, no solo la primera.</li><li><b><code>encontrado</code> se decide después del ciclo:</b> si sigue en <code>False</code>, el valor no está.</li><li><b>No retorna nada:</b> despliega. Prueba con <code>k = 5</code> en el visor.</li></ul></div></div><div class="ej"><div class="ej-h"><span class="num">Ejercicio 3</span><h3>Laboratorios</h3></div><div class="ej-b"><p>Dos vectores paralelos describen los laboratorios de una universidad: <code>v1</code> guarda las temperaturas y <code>v2</code> los nombres, de modo que <code>v2[i]</code> es el nombre del laboratorio con temperatura <code>v1[i]</code>. Escriba una función que despliegue el nombre del laboratorio con la mayor temperatura y retorne esa temperatura. En el programa principal, despliegue además la temperatura retornada.</p></div><div class="ej-a"><h4>Resolución</h4><div class="rn-host" data-ex="ej-labs" data-title="laboratorio_mayor(v1, v2)"></div><ul class="b"><li><b>Se guarda la posición del mayor, no el valor:</b> con ella se obtiene el nombre en <code>v2</code> y la temperatura en <code>v1</code>.</li><li><b>Hace las dos cosas:</b> despliega el nombre y retorna la temperatura.</li></ul></div></div><div class="ej"><div class="ej-h"><span class="num">Ejercicio 4</span><h3>Números primos</h3></div><div class="ej-b"><p>Escriba una función <code>es_primo(n)</code> que reciba un entero y <b>retorne</b> <code>True</code> si es primo y <code>False</code> en caso contrario. Luego, escriba un programa principal que use la función para desplegar todos los números primos entre 1 y N.</p></div><div class="ej-a"><h4>Resolución</h4><div class="rn-host" data-ex="g8-primo" data-title="es_primo dentro de un ciclo"></div><ul class="b"><li><b>Dos <code>return</code>:</b> el <code>return False</code> dentro del ciclo termina la función apenas encuentra un divisor.</li><li><b>El <code>return True</code> va después del ciclo:</b> solo se alcanza si ningún divisor sirvió.</li><li><b>El 1 no es primo:</b> se descarta antes de probar divisores.</li></ul></div></div>
+<h3>Ejercicios propuestos</h3>
+<div class="tw"><table class="t"><thead><tr><th>Nivel</th><th>Ejercicio</th></tr></thead><tbody>
+<tr><td>Básico</td><td>Función que retorne el área de un rectángulo.</td></tr>
+<tr><td>Básico</td><td>Función que despliegue n líneas con un guion.</td></tr>
+<tr><td>Intermedio</td><td><code>es_par(n)</code>: cuántos pares hay entre 10 números.</td></tr>
+<tr><td>Intermedio</td><td>Nota final 30/30/40 y aprobación, con dos funciones.</td></tr>
+<tr><td>Avanzado</td><td>Caja con clientes hasta precio 0: reúsa las funciones.</td></tr></tbody></table></div>
+</section>
+<section class="sec" id="quiz"><h2><span class="n">12</span>Quiz final</h2><p class="sec-sub">Diez preguntas de alternativas, con retroalimentación inmediata.</p>
+<div class="quiz" data-q='[{"t": "Definición", "q": "¿Qué ocurre cuando Python lee una línea que empieza con def?", "c": null, "o": ["Ejecuta de inmediato el cuerpo de la función", "Guarda la función, pero no la ejecuta hasta que se la llama", "Pide al usuario los parámetros por teclado", "Despliega el nombre de la función en pantalla"], "a": 1, "w": "def solo define la función. Su cuerpo se ejecuta cada vez que se la llama, y solo entonces."}, {"t": "Qué despliega", "q": "¿Qué despliega este programa?", "c": "def despedir():\n    print(\"Gracias por su compra\")\n\nprint(\"Total:\", 5990)", "o": ["Solo «Total: 5990»", "«Total: 5990» y luego «Gracias por su compra»", "Un error", "No despliega nada"], "a": 0, "w": "despedir() se define pero nunca se llama, por lo que su print no se ejecuta.", "out": "Total: 5990"}, {"t": "Orden de ejecución", "q": "¿En qué orden se despliegan las letras?", "c": "def saludar():\n    print(\"B\")\n    print(\"C\")\n\nprint(\"A\")\nsaludar()\nprint(\"D\")", "o": ["B, C, A, D", "A, D, B, C", "A, B, C, D", "A, B, D, C"], "a": 2, "w": "El programa salta al cuerpo de saludar() cuando lo llama y, al terminar, vuelve a la línea que sigue a la llamada.", "out": "A\nB\nC\nD"}, {"t": "Parámetros y argumentos", "q": "En este código, ¿qué son a y b, y qué son 3 y 5?", "c": "def sumar(a, b):\n    return a + b\n\nsumar(3, 5)", "o": ["a y b son argumentos; 3 y 5 son parámetros", "a y b son parámetros; 3 y 5 son argumentos", "Todos son parámetros", "Todos son argumentos"], "a": 1, "w": "Los parámetros son las variables de la definición (a, b). Los argumentos son los valores que se entregan en la llamada (3, 5)."}, {"t": "Con retorno", "q": "¿Qué despliega este programa?", "c": "def doble(n):\n    return n * 2\n\nx = doble(4)\nprint(x)", "o": ["4", "None", "8", "Un error"], "a": 2, "w": "return entrega el valor 8 a quien llamó la función, y queda guardado en x.", "out": "8"}, {"t": "Sin retorno", "q": "Ahora la función usa print en lugar de return. ¿Qué despliega?", "c": "def doble(n):\n    print(n * 2)\n\nx = doble(4)\nprint(x)", "o": ["8 y luego 8", "Solo 8", "8 y luego None", "None y luego 8"], "a": 2, "w": "print despliega 8 dentro de la función, pero no entrega nada. Una función sin return entrega None, y eso es lo que guarda x.", "out": "8\nNone"}, {"t": "Qué hace return", "q": "¿Qué despliega este programa?", "c": "def f():\n    print(\"A\")\n    return 1\n    print(\"B\")\n\nprint(f())", "o": ["A y luego 1", "A, B y luego 1", "Solo 1", "A, 1 y luego B"], "a": 0, "w": "return termina la función. La línea print(\"B\") está después y nunca se ejecuta.", "out": "A\n1"}, {"t": "Una función llama a otra", "q": "¿Qué despliega este programa?", "c": "def calcular_subtotal(precio, cantidad):\n    return precio * cantidad\n\ndef mostrar_linea(precio, cantidad):\n    print(calcular_subtotal(precio, cantidad))\n\nmostrar_linea(1990, 3)", "o": ["1990", "5970", "None", "Un error"], "a": 1, "w": "mostrar_linea llama a calcular_subtotal, que retorna 1990 * 3 = 5970, y ese valor se despliega.", "out": "5970"}, {"t": "Alcance", "q": "La variable total existe afuera y también adentro de la función. ¿Qué despliega?", "c": "total = 100\n\ndef calcular():\n    total = 5000\n    print(total)\n\ncalcular()\nprint(total)", "o": ["5000 y luego 5000", "100 y luego 100", "5000 y luego 100", "100 y luego 5000"], "a": 2, "w": "Son dos variables distintas con el mismo nombre. La de adentro es local y no modifica la de afuera.", "out": "5000\n100"}, {"t": "Alcance", "q": "¿Qué ocurre al ejecutar este programa?", "c": "def calcular():\n    subtotal = 5970\n\ncalcular()\nprint(subtotal)", "o": ["Despliega 5970", "Despliega None", "Despliega 0", "Error: NameError, subtotal no está definido"], "a": 3, "w": "subtotal es una variable local: solo existe mientras se ejecuta calcular(). Afuera no existe.", "out": "NameError: name &#39;subtotal&#39; is not defined"}]'><div class="bar"><div class="track"><div class="fill"></div></div><div class="score">0 / 10</div></div><div data-r="qlist" style="display:flex;flex-direction:column;gap:6px"></div><div data-r="qres"></div></div></section>
+<footer class="end"><div class="qm">¿Preguntas?</div></footer>
+</div></main>
+</div>
+<script>
+/* Mini intérprete de Python (subconjunto) con funciones, pila de llamadas y ejecución paso a paso. */
+(function (root) {
+'use strict';
+
+class PyError extends Error { constructor(type, msg, line) { super(msg); this.pytype = type; this.line = line || 0; } }
+class PF { constructor(v) { this.v = v; } }                 // float
+class PRange { constructor(a, b, c) { this.a = a; this.b = b; this.c = c; }
+  toArray() { const o = []; if (this.c > 0) for (let x = this.a; x < this.b; x += this.c) o.push(x); else for (let x = this.a; x > this.b; x += this.c) o.push(x); return o; } }
+class PFunc { constructor(name, params, body, line, locals, globs) { this.name = name; this.params = params; this.body = body; this.line = line; this.locals = locals; this.globs = globs; } }
+let LID = 0;
+const newList = a => { a.__id = ++LID; return a; };
+
+const isFl = x => x instanceof PF;
+const isInt = x => typeof x === 'number' || typeof x === 'boolean';
+const isNum = x => isInt(x) || isFl(x);
+const nv = x => isFl(x) ? x.v : (x === true ? 1 : x === false ? 0 : x);
+const tname = x => x === null ? 'NoneType' : typeof x === 'boolean' ? 'bool' : typeof x === 'number' ? 'int' : isFl(x) ? 'float' : typeof x === 'string' ? 'str' : Array.isArray(x) ? 'list' : x instanceof PRange ? 'range' : x instanceof PFunc ? 'function' : x && x.builtin ? 'builtin_function_or_method' : 'object';
+
+function frepr(v) {
+  if (Number.isNaN(v)) return 'nan'; if (v === Infinity) return 'inf'; if (v === -Infinity) return '-inf';
+  if (Number.isInteger(v) && Math.abs(v) < 1e16) return (Object.is(v, -0) ? '-0' : String(v)) + '.0';
+  let s = String(v);
+  if (/e/.test(s)) { const m = s.match(/^(-?[\d.]+)e([+-])(\d+)$/); if (m) { let mant = m[1]; if (!mant.includes('.') && false) mant += '.0'; s = mant + 'e' + m[2] + (m[3].length < 2 ? '0' + m[3] : m[3]); } }
+  return s;
+}
+function sRepr(s) {
+  const q = s.includes("'") && !s.includes('"') ? '"' : "'";
+  let o = q; for (const ch of s) { if (ch === '\\') o += '\\\\'; else if (ch === q) o += '\\' + q; else if (ch === '\n') o += '\\n'; else if (ch === '\t') o += '\\t'; else o += ch; } return o + q;
+}
+function repr(x) {
+  if (x === null) return 'None'; if (x === true) return 'True'; if (x === false) return 'False';
+  if (typeof x === 'number') return String(x); if (isFl(x)) return frepr(x.v); if (typeof x === 'string') return sRepr(x);
+  if (Array.isArray(x)) return '[' + x.map(repr).join(', ') + ']';
+  if (x instanceof PRange) return x.c === 1 ? `range(${x.a}, ${x.b})` : `range(${x.a}, ${x.b}, ${x.c})`;
+  if (x instanceof PFunc) return `<function ${x.name}>`;
+  if (x && x.builtin) return `<built-in function ${x.builtin}>`;
+  return String(x);
+}
+const str = x => typeof x === 'string' ? x : repr(x);
+const truthy = x => x === null ? false : typeof x === 'boolean' ? x : typeof x === 'number' ? x !== 0 : isFl(x) ? x.v !== 0 : typeof x === 'string' || Array.isArray(x) ? x.length > 0 : x instanceof PRange ? x.toArray().length > 0 : true;
+
+function pyRound(x, nd) {
+  if (!isNum(x)) throw new PyError('TypeError', `type ${tname(x)} doesn't define __round__ method`);
+  const v = nv(x);
+  if (nd === undefined || nd === null) {
+    if (isInt(x)) return nv(x);
+    const f = Math.floor(v), d = v - f; let r;
+    if (d < 0.5) r = f; else if (d > 0.5) r = f + 1; else r = (f % 2 === 0) ? f : f + 1;
+    return r;
+  }
+  if (isInt(x)) return nv(x);
+  const neg = v < 0, av = Math.abs(v), full = av.toFixed(Math.min(100, Math.max(0, nd) + 40));
+  const dot = full.indexOf('.'), tail = full.slice(dot + 1 + Math.max(0, nd)), trunc = nd > 0 ? full.slice(0, dot + 1 + nd) : full.slice(0, dot);
+  let r;
+  if (/^50*$/.test(tail)) { const last = Number(trunc[trunc.length - 1]); r = last % 2 === 0 ? Number(trunc) : Number((Number(trunc) + Math.pow(10, -Math.max(0, nd))).toFixed(Math.max(0, nd))); }
+  else r = Number(av.toFixed(Math.max(0, nd)));
+  return new PF(neg ? -r : r);
+}
+
+function arith(op, a, b, line) {
+  if (op === '+' && typeof a === 'string' && typeof b === 'string') return a + b;
+  if (op === '+' && Array.isArray(a) && Array.isArray(b)) return newList(a.concat(b));
+  if (op === '*' && (typeof a === 'string' || Array.isArray(a)) && isInt(b)) {
+    const n = Math.max(0, nv(b)); if (typeof a === 'string') return a.repeat(n);
+    let o = []; for (let k = 0; k < n; k++) o = o.concat(a); return newList(o);
+  }
+  if (op === '*' && isInt(a) && (typeof b === 'string' || Array.isArray(b))) return arith('*', b, a, line);
+  if (!isNum(a) || !isNum(b)) {
+    if (op === '+' && typeof a === 'string') throw new PyError('TypeError', `can only concatenate str (not "${tname(b)}") to str`, line);
+    throw new PyError('TypeError', `unsupported operand type(s) for ${op}: '${tname(a)}' and '${tname(b)}'`, line);
+  }
+  const fl = isFl(a) || isFl(b), x = nv(a), y = nv(b);
+  switch (op) {
+    case '+': return fl ? new PF(x + y) : x + y;
+    case '-': return fl ? new PF(x - y) : x - y;
+    case '*': return fl ? new PF(x * y) : x * y;
+    case '/': if (y === 0) throw new PyError('ZeroDivisionError', 'division by zero', line); return new PF(x / y);
+    case '//': if (y === 0) throw new PyError('ZeroDivisionError', fl ? 'float floor division by zero' : 'integer division or modulo by zero', line); return fl ? new PF(Math.floor(x / y)) : Math.floor(x / y);
+    case '%': { if (y === 0) throw new PyError('ZeroDivisionError', fl ? 'float modulo' : 'integer division or modulo by zero', line); const r = x - Math.floor(x / y) * y; return fl ? new PF(r) : r; }
+    case '**': { if (!fl && y < 0) return new PF(Math.pow(x, y)); return fl ? new PF(Math.pow(x, y)) : Math.pow(x, y); }
+  }
+  throw new PyError('SyntaxError', 'operador no soportado ' + op, line);
+}
+function eq(a, b) {
+  if (isNum(a) && isNum(b)) return nv(a) === nv(b);
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => eq(x, b[i]));
+  return a === b;
+}
+function cmp(op, a, b, line) {
+  if (op === '==') return eq(a, b); if (op === '!=') return !eq(a, b);
+  if (op === 'in' || op === 'not in') {
+    let r;
+    if (Array.isArray(b)) r = b.some(x => eq(x, a)); else if (typeof b === 'string') { if (typeof a !== 'string') throw new PyError('TypeError', `'in <string>' requires string as left operand, not ${tname(a)}`, line); r = b.includes(a); }
+    else throw new PyError('TypeError', `argument of type '${tname(b)}' is not iterable`, line);
+    return op === 'in' ? r : !r;
+  }
+  let x, y;
+  if (isNum(a) && isNum(b)) { x = nv(a); y = nv(b); } else if (typeof a === 'string' && typeof b === 'string') { x = a; y = b; }
+  else throw new PyError('TypeError', `'${op}' not supported between instances of '${tname(a)}' and '${tname(b)}'`, line);
+  return op === '<' ? x < y : op === '>' ? x > y : op === '<=' ? x <= y : x >= y;
+}
+
+/* ---------- Tokenizador ---------- */
+const KW = new Set(['if', 'elif', 'else', 'while', 'for', 'in', 'break', 'continue', 'pass', 'def', 'return', 'and', 'or', 'not', 'True', 'False', 'None', 'global']);
+const OPS3 = ['//=', '**='], OPS2 = ['**', '//', '==', '!=', '<=', '>=', '+=', '-=', '*=', '/=', '%='];
+function tokenize(s, line) {
+  const t = []; let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (c === ' ' || c === '\t') { i++; continue; }
+    if (c === '#') break;
+    if (c === '"' || c === "'") {
+      let j = i + 1, v = '';
+      for (;;) {
+        if (j >= s.length) throw new PyError('SyntaxError', 'cadena de texto sin cerrar (falta una comilla)', line);
+        const d = s[j];
+        if (d === '\\') { const e = s[j + 1]; v += e === 'n' ? '\n' : e === 't' ? '\t' : e; j += 2; continue; }
+        if (d === c) break; v += d; j++;
+      }
+      t.push({ k: 'str', v }); i = j + 1; continue;
+    }
+    if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(s[i + 1] || ''))) {
+      const m = /^(\d+\.\d*|\.\d+|\d+)([eE][+-]?\d+)?/.exec(s.slice(i));
+      const txt = m[0]; t.push({ k: 'num', v: /[.eE]/.test(txt) ? new PF(parseFloat(txt)) : parseInt(txt, 10) }); i += txt.length; continue;
+    }
+    if (/[A-Za-z_À-ɏ]/.test(c)) {
+      let j = i; while (j < s.length && /[A-Za-z0-9_À-ɏ]/.test(s[j])) j++;
+      const w = s.slice(i, j); t.push({ k: KW.has(w) ? 'kw' : 'name', v: w }); i = j; continue;
+    }
+    const o3 = s.slice(i, i + 3), o2 = s.slice(i, i + 2);
+    if (OPS3.includes(o3)) { t.push({ k: 'op', v: o3 }); i += 3; continue; }
+    if (OPS2.includes(o2)) { t.push({ k: 'op', v: o2 }); i += 2; continue; }
+    if ('+-*/%<>=()[]{},:.'.includes(c)) { t.push({ k: 'op', v: c }); i++; continue; }
+    throw new PyError('SyntaxError', `carácter no válido: '${c}'`, line);
+  }
+  return t;
+}
+
+/* ---------- Líneas lógicas (une líneas dentro de paréntesis o corchetes) ---------- */
+function logicalLines(src) {
+  const raw = src.replace(/\r/g, '').split('\n'), out = [];
+  let cur = null, depth = 0;
+  for (let n = 0; n < raw.length; n++) {
+    const line = raw[n];
+    let code = '', q = null;
+    for (let k = 0; k < line.length; k++) {
+      const c = line[k];
+      if (q) { code += c; if (c === '\\') { code += line[++k] || ''; } else if (c === q) q = null; continue; }
+      if (c === '"' || c === "'") { q = c; code += c; continue; }
+      if (c === '#') break;
+      code += c;
+    }
+    if (cur) { cur.text += ' ' + code.trim(); cur.end = n + 1; }
+    else if (code.trim()) {
+      if (/\t/.test(line.match(/^\s*/)[0])) throw new PyError('IndentationError', 'usa espacios (no tabuladores) para la sangría', n + 1);
+      cur = { text: code.trim(), indent: line.match(/^ */)[0].length, no: n + 1, end: n + 1 };
+    } else { continue; }
+    let d = 0, qq = null;
+    for (const c of cur.text) { if (qq) { if (c === qq) qq = null; continue; } if (c === '"' || c === "'") qq = c; else if ('([{'.includes(c)) d++; else if (')]}'.includes(c)) d--; }
+    if (d > 0 && n < raw.length - 1) { continue; }
+    if (d > 0) throw new PyError('SyntaxError', "falta cerrar un paréntesis o corchete", cur.no);
+    out.push(cur); cur = null;
+  }
+  return out;
+}
+
+/* ---------- Parser de expresiones ---------- */
+class EP {
+  constructor(t, line) { this.t = t; this.p = 0; this.line = line; }
+  err(m) { return new PyError('SyntaxError', m, this.line); }
+  peek() { return this.t[this.p]; }
+  is(v) { const x = this.t[this.p]; return x && (x.k === 'op' || x.k === 'kw') && x.v === v; }
+  eat(v) { if (this.is(v)) { this.p++; return true; } return false; }
+  need(v) { if (!this.eat(v)) throw this.err(`se esperaba '${v}'`); }
+  expr() { return this.or(); }
+  or() { let l = this.and(); while (this.eat('or')) l = { t: 'or', l, r: this.and(), line: this.line }; return l; }
+  and() { let l = this.not(); while (this.eat('and')) l = { t: 'and', l, r: this.not(), line: this.line }; return l; }
+  not() { if (this.eat('not')) return { t: 'not', e: this.not(), line: this.line }; return this.cmpx(); }
+  cmpx() {
+    const first = this.arith(), ops = [], rest = [];
+    for (;;) {
+      const x = this.peek(); let op = null;
+      if (x && x.k === 'op' && ['==', '!=', '<', '>', '<=', '>='].includes(x.v)) { op = x.v; this.p++; }
+      else if (x && x.k === 'kw' && x.v === 'in') { op = 'in'; this.p++; }
+      else if (x && x.k === 'kw' && x.v === 'not' && this.t[this.p + 1] && this.t[this.p + 1].v === 'in') { op = 'not in'; this.p += 2; }
+      if (!op) break; ops.push(op); rest.push(this.arith());
+    }
+    return ops.length ? { t: 'cmp', first, ops, rest, line: this.line } : first;
+  }
+  arith() { let l = this.term(); for (;;) { const x = this.peek(); if (x && x.k === 'op' && (x.v === '+' || x.v === '-')) { this.p++; l = { t: 'bin', op: x.v, l, r: this.term(), line: this.line }; } else return l; } }
+  term() { let l = this.unary(); for (;;) { const x = this.peek(); if (x && x.k === 'op' && ['*', '/', '//', '%'].includes(x.v)) { this.p++; l = { t: 'bin', op: x.v, l, r: this.unary(), line: this.line }; } else return l; } }
+  unary() { if (this.eat('-')) return { t: 'neg', e: this.unary(), line: this.line }; if (this.eat('+')) return this.unary(); return this.power(); }
+  power() { const b = this.postfix(); if (this.eat('**')) return { t: 'bin', op: '**', l: b, r: this.unary(), line: this.line }; return b; }
+  postfix() {
+    let e = this.atom();
+    for (;;) {
+      if (this.eat('(')) {
+        const args = [], kw = {};
+        while (!this.is(')')) {
+          const x = this.peek(), y = this.t[this.p + 1];
+          if (x && x.k === 'name' && y && y.v === '=' && y.k === 'op') { this.p += 2; kw[x.v] = this.expr(); } else args.push(this.expr());
+          if (!this.eat(',')) break;
+        }
+        this.need(')'); e = { t: 'call', fn: e, args, kw, line: this.line };
+      } else if (this.eat('[')) {
+        const idx = this.expr(); if (this.is(':')) throw this.err('las rebanadas (a[i:j]) no se usan en este curso'); this.need(']'); e = { t: 'sub', obj: e, idx, line: this.line };
+      } else if (this.is('.')) { throw this.err('los métodos (objeto.metodo) no se usan en este curso'); }
+      else return e;
+    }
+  }
+  atom() {
+    const x = this.peek(); if (!x) throw this.err('la expresión está incompleta');
+    if (x.k === 'num') { this.p++; return { t: 'num', v: x.v, line: this.line }; }
+    if (x.k === 'str') { this.p++; return { t: 'str', v: x.v, line: this.line }; }
+    if (x.k === 'kw' && (x.v === 'True' || x.v === 'False' || x.v === 'None')) { this.p++; return { t: 'const', v: x.v === 'True' ? true : x.v === 'False' ? false : null, line: this.line }; }
+    if (x.k === 'name') { this.p++; return { t: 'name', n: x.v, line: this.line }; }
+    if (x.k === 'op' && x.v === '(') { this.p++; const e = this.expr(); if (this.is(',')) throw this.err('las tuplas no se usan en este curso'); this.need(')'); return e; }
+    if (x.k === 'op' && x.v === '[') {
+      this.p++;
+      if (this.eat(']')) return { t: 'list', items: [], line: this.line };
+      const first = this.expr();
+      if (this.is('for')) {
+        this.p++; const v = this.peek(); if (!v || v.k !== 'name') throw this.err("se esperaba una variable después de 'for'"); this.p++; this.need('in');
+        const iter = this.or(); let cond = null; if (this.eat('if')) cond = this.or(); this.need(']');
+        return { t: 'comp', e: first, v: v.v, iter, cond, line: this.line };
+      }
+      const items = [first]; while (this.eat(',')) { if (this.is(']')) break; items.push(this.expr()); } this.need(']');
+      return { t: 'list', items, line: this.line };
+    }
+    throw this.err(`símbolo inesperado '${x.v}'`);
+  }
+}
+
+/* ---------- Parser de instrucciones ---------- */
+function collectLocals(stmts, locals, globs) {
+  for (const s of stmts) {
+    if (s.t === 'assign' && s.target.t === 'name') locals.add(s.target.n);
+    if (s.t === 'for') locals.add(s.v);
+    if (s.t === 'global') s.names.forEach(n => globs.add(n));
+    if (s.t === 'def') throw new PyError('SyntaxError', 'no se pueden definir funciones dentro de otras funciones en este curso: define cada función afuera', s.line);
+    if (s.body) collectLocals(s.body, locals, globs);
+    if (s.orelse) collectLocals(s.orelse, locals, globs);
+  }
+}
+function parse(src) {
+  const L = logicalLines(src); let i = 0; let inDef = false;
+  function block(indent) {
+    const out = [];
+    while (i < L.length) {
+      if (L[i].indent < indent) break;
+      if (L[i].indent > indent) throw new PyError('IndentationError', 'sangría inesperada', L[i].no);
+      out.push(stmt(indent));
+    }
+    return out;
+  }
+  function body(ind, no, what) {
+    if (i >= L.length || L[i].indent <= ind) throw new PyError('IndentationError', `después de '${what}:' se esperaba un bloque con sangría`, no);
+    return block(L[i].indent);
+  }
+  function stmt(indent) {
+    const ln = L[i], toks = tokenize(ln.text, ln.no), no = ln.no, f = toks[0], base = { line: no, end: ln.end, text: ln.text };
+    const header = () => { if (toks[toks.length - 1].v !== ':' || toks[toks.length - 1].k !== 'op') throw new PyError('SyntaxError', "falta ':' al final de la línea", no); return toks.slice(1, -1); };
+    if (f.k === 'kw' && f.v === 'if') return ifStmt(indent);
+    if (f.k === 'kw' && (f.v === 'elif' || f.v === 'else')) throw new PyError('SyntaxError', `'${f.v}' sin su 'if'`, no);
+    if (f.k === 'kw' && f.v === 'while') {
+      const ht = header(), p = new EP(ht, no), test = p.expr(); if (p.p < ht.length) throw p.err('condición no válida'); i++;
+      return { t: 'while', ...base, test, body: body(indent, no, 'while') };
+    }
+    if (f.k === 'kw' && f.v === 'for') {
+      const ht = header();
+      if (!ht[0] || ht[0].k !== 'name' || !ht[1] || ht[1].v !== 'in') throw new PyError('SyntaxError', "se esperaba 'for variable in …:'", no);
+      const p = new EP(ht.slice(2), no), iter = p.expr(); if (p.p < ht.length - 2) throw p.err('iterable no válido'); i++;
+      return { t: 'for', ...base, v: ht[0].v, iter, body: body(indent, no, 'for') };
+    }
+    if (f.k === 'kw' && f.v === 'def') {
+      const ht = header();
+      if (!ht[0] || ht[0].k !== 'name' || !ht[1] || ht[1].v !== '(') throw new PyError('SyntaxError', "se esperaba 'def nombre(parámetros):'", no);
+      const params = []; let k = 2;
+      while (ht[k] && ht[k].v !== ')') { if (ht[k].k !== 'name') throw new PyError('SyntaxError', 'parámetro no válido', no); params.push(ht[k].v); k++; if (ht[k] && ht[k].v === ',') k++; else break; }
+      if (!ht[k] || ht[k].v !== ')' || k !== ht.length - 1) throw new PyError('SyntaxError', "falta ')' en la definición de la función", no);
+      i++; const wasIn = inDef; inDef = true; const b = body(indent, no, 'def'); inDef = wasIn;
+      const locals = new Set(params), globs = new Set(); collectLocals(b, locals, globs); globs.forEach(g => locals.delete(g));
+      return { t: 'def', ...base, name: ht[0].v, params, body: b, locals, globs };
+    }
+    if (f.k === 'kw' && f.v === 'return') {
+      if (!inDef) throw new PyError('SyntaxError', "'return' fuera de una función", no);
+      i++; let e = null; if (toks.length > 1) { const p = new EP(toks.slice(1), no); e = p.expr(); if (p.p < p.t.length) throw p.err('expresión no válida'); }
+      return { t: 'return', ...base, e };
+    }
+    if (f.k === 'kw' && f.v === 'global') { i++; return { t: 'global', ...base, names: toks.slice(1).filter(x => x.k === 'name').map(x => x.v) }; }
+    if (f.k === 'kw' && (f.v === 'break' || f.v === 'continue' || f.v === 'pass')) { i++; return { t: f.v, ...base }; }
+    let dp = 0; const ei = toks.findIndex(x => { if (x.k === 'op') { if ('([{'.includes(x.v)) dp++; else if (')]}'.includes(x.v)) dp--; else if (dp === 0 && ['=', '+=', '-=', '*=', '/=', '//=', '%='].includes(x.v)) return true; } return false; });
+    i++;
+    if (ei > 0) {
+      const tp = new EP(toks.slice(0, ei), no), target = tp.expr();
+      if (tp.p < ei) throw new PyError('SyntaxError', 'asignación no válida (¿tuplas? no se usan en este curso)', no);
+      if (target.t !== 'name' && target.t !== 'sub') throw new PyError('SyntaxError', 'no se puede asignar a esa expresión', no);
+      const vp = new EP(toks.slice(ei + 1), no), value = vp.expr(); if (vp.p < vp.t.length) throw vp.err('expresión no válida');
+      return { t: 'assign', ...base, op: toks[ei].v, target, value };
+    }
+    if (ei === 0) throw new PyError('SyntaxError', 'asignación sin variable', no);
+    const p = new EP(toks, no), e = p.expr(); if (p.p < toks.length) throw p.err('instrucción no válida');
+    return { t: 'expr', ...base, e };
+  }
+  function ifStmt(indent) {
+    const ln = L[i], toks = tokenize(ln.text, ln.no), no = ln.no, ht = toks.slice(1, -1);
+    if (toks[toks.length - 1].v !== ':') throw new PyError('SyntaxError', "falta ':' al final de la línea", no);
+    const p = new EP(ht, no), test = p.expr(); if (p.p < ht.length) throw p.err('condición no válida'); i++;
+    const node = { t: 'if', line: no, end: ln.end, text: ln.text, test, body: body(indent, no, toks[0].v), orelse: [] };
+    if (i < L.length && L[i].indent === indent) {
+      const nt = tokenize(L[i].text, L[i].no);
+      if (nt[0].v === 'elif') node.orelse = [ifStmt(indent)];
+      else if (nt[0].v === 'else') { if (nt.length === 2 && nt[1].v === ':') { const eno = L[i].no; i++; node.orelse = body(indent, eno, 'else'); node.elseLine = eno; } else throw new PyError('SyntaxError', "se esperaba 'else:'", L[i].no); }
+    }
+    return node;
+  }
+  const prog = block(L.length ? L[0].indent : 0);
+  if (i < L.length) throw new PyError('IndentationError', 'sangría inesperada', L[i].no);
+  return prog;
+}
+
+/* ---------- Máquina de ejecución ---------- */
+const MAX_DEPTH = 60;
+function pure(n) { if (!n || typeof n !== 'object') return true; if (n.t === 'call') return false; for (const k in n) { const c = n[k]; if (Array.isArray(c)) { if (!c.every(pure)) return false; } else if (c && typeof c === 'object' && c.t && !pure(c)) return false; } return true; }
+class Machine {
+  constructor(inputs, maxSteps) {
+    this.glob = { name: '__global__', vars: new Map(), line: 0, fn: null }; this.frames = [this.glob];
+    this.out = ''; this.inputs = inputs.slice(); this.acc = { r: [], w: [] }; this.maxSteps = maxSteps || 8000; this.steps = 0; this.line = 0;
+  }
+  get top() { return this.frames[this.frames.length - 1]; }
+  cell(list, idx, kind) { if (list.__id) this.acc[kind].push({ id: list.__id, i: idx }); }
+  lookup(n, line) {
+    const fr = this.top;
+    if (fr !== this.glob) {
+      if (fr.vars.has(n)) return fr.vars.get(n);
+      if (fr.fn.locals.has(n)) throw new PyError('UnboundLocalError', `cannot access local variable '${n}' where it is not associated with a value`, line);
+    }
+    if (this.glob.vars.has(n)) return this.glob.vars.get(n);
+    if (BUILTINS[n]) return { builtin: n };
+    if (['max', 'min', 'sum', 'sorted', 'list', 'tuple', 'dict', 'set', 'enumerate', 'zip'].includes(n)) throw new PyError('NameError', `name '${n}' is not defined (este visor no incluye esa función; en el curso tampoco se usa)`, line);
+    throw new PyError('NameError', `name '${n}' is not defined`, line);
+  }
+  setName(n, v) { const fr = this.top; if (fr !== this.glob && fr.fn.globs.has(n)) this.glob.vars.set(n, v); else fr.vars.set(n, v); }
+  * ev(n) {
+    switch (n.t) {
+      case 'num': case 'str': case 'const': return n.v;
+      case 'name': return this.lookup(n.n, n.line);
+      case 'list': { const a = []; for (const e of n.items) a.push(yield* this.ev(e)); return newList(a); }
+      case 'comp': {
+        const it = yield* this.ev(n.iter); const arr = it instanceof PRange ? it.toArray() : Array.isArray(it) ? it.slice() : null;
+        if (!arr) throw new PyError('TypeError', `'${tname(it)}' object is not iterable`, n.line);
+        const out = []; const save = this.top.vars.get(n.v), had = this.top.vars.has(n.v);
+        for (const x of arr) { this.top.vars.set(n.v, x); if (n.cond && !truthy(yield* this.ev(n.cond))) continue; out.push(yield* this.ev(n.e)); }
+        if (had) this.top.vars.set(n.v, save); else this.top.vars.delete(n.v);
+        return newList(out);
+      }
+      case 'neg': { const v = yield* this.ev(n.e); if (!isNum(v)) throw new PyError('TypeError', `bad operand type for unary -: '${tname(v)}'`, n.line); return isFl(v) ? new PF(-v.v) : -nv(v); }
+      case 'not': return !truthy(yield* this.ev(n.e));
+      case 'and': { const l = yield* this.ev(n.l); return truthy(l) ? yield* this.ev(n.r) : l; }
+      case 'or': { const l = yield* this.ev(n.l); return truthy(l) ? l : yield* this.ev(n.r); }
+      case 'bin': { const a = yield* this.ev(n.l), b = yield* this.ev(n.r); return arith(n.op, a, b, n.line); }
+      case 'cmp': { let a = yield* this.ev(n.first); for (let k = 0; k < n.ops.length; k++) { const b = yield* this.ev(n.rest[k]); if (!cmp(n.ops[k], a, b, n.line)) return false; a = b; } return true; }
+      case 'sub': {
+        const o = yield* this.ev(n.obj), ix = yield* this.ev(n.idx);
+        if (Array.isArray(o) || typeof o === 'string') {
+          if (!isInt(ix)) throw new PyError('TypeError', `${Array.isArray(o) ? 'list' : 'string'} indices must be integers, not ${tname(ix)}`, n.line);
+          const j = ix < 0 ? ix + o.length : ix;
+          if (j < 0 || j >= o.length) throw new PyError('IndexError', Array.isArray(o) ? 'list index out of range' : 'string index out of range', n.line);
+          if (Array.isArray(o)) this.cell(o, j, 'r'); return o[j];
+        }
+        throw new PyError('TypeError', `'${tname(o)}' object is not subscriptable`, n.line);
+      }
+      case 'call': return yield* this.call(n);
+    }
+    throw new PyError('SyntaxError', 'expresión no soportada', n.line);
+  }
+  * call(n) {
+    const f = yield* this.ev(n.fn);
+    const args = []; for (const a of n.args) args.push(yield* this.ev(a));
+    const kw = {}; for (const k in n.kw) kw[k] = yield* this.ev(n.kw[k]);
+    if (f && f.builtin) { this.line = n.line; return BUILTINS[f.builtin](this, args, kw, n.line); }
+    if (!(f instanceof PFunc)) throw new PyError('TypeError', `'${tname(f)}' object is not callable`, n.line);
+    // argumentos → parámetros
+    const vars = new Map(); const P = f.params;
+    if (args.length > P.length) throw new PyError('TypeError', `${f.name}() takes ${P.length} positional argument${P.length === 1 ? '' : 's'} but ${args.length} ${args.length === 1 ? 'was' : 'were'} given`, n.line);
+    args.forEach((a, k) => vars.set(P[k], a));
+    for (const k in kw) { if (!P.includes(k)) throw new PyError('TypeError', `${f.name}() got an unexpected keyword argument '${k}'`, n.line); if (vars.has(k)) throw new PyError('TypeError', `${f.name}() got multiple values for argument '${k}'`, n.line); vars.set(k, kw[k]); }
+    const miss = P.filter(p => !vars.has(p));
+    if (miss.length) throw new PyError('TypeError', `${f.name}() missing ${miss.length} required positional argument${miss.length === 1 ? '' : 's'}: ${miss.map(m => "'" + m + "'").join(' and ')}`, n.line);
+    if (this.frames.length > MAX_DEPTH) throw new PyError('RecursionError', 'maximum recursion depth exceeded', n.line);
+    const caller = this.top; caller.line = n.line;
+    const frame = { name: f.name, vars, line: f.line, fn: f, callLine: n.line, args: P.map(p => `${p} = ${repr(vars.get(p))}`) };
+    this.frames.push(frame);
+    const shown = P.length ? ': ' + frame.args.join(', ') : '';
+    yield this.event(f.line, `Llamada a ${f.name}(${args.map(repr).join(', ')}): salta a la función y copia los argumentos en los parámetros${shown ? shown.replace(/^: /, ' (') + ')' : ''}`, { kind: 'call' });
+    const sig = yield* this.block(f.body);
+    let val = null;
+    if (sig && sig.t === 'return') val = sig.v;
+    else yield this.event(frame.line, `Termina el cuerpo de ${f.name}: no hay return, así que entrega None y vuelve a quien la llamó`, { kind: 'return' });
+    this.frames.pop(); this.line = n.line;
+    return val;
+  }
+  assign(t, val, line) {
+    if (t.t === 'name') { this.setName(t.n, val); return t.n; }
+    const gen = this.evNow(t.obj), ix = this.evNow(t.idx);
+    const o = gen, j0 = ix;
+    if (!Array.isArray(o)) throw new PyError('TypeError', `'${tname(o)}' object does not support item assignment`, line);
+    if (!isInt(j0)) throw new PyError('TypeError', `list indices must be integers, not ${tname(j0)}`, line);
+    const j = j0 < 0 ? j0 + o.length : j0;
+    if (j < 0 || j >= o.length) throw new PyError('IndexError', 'list assignment index out of range', line);
+    o[j] = val; this.cell(o, j, 'w');
+    return this.text(t.obj) + '[' + j + ']';
+  }
+  evNow(n) { const g = this.ev(n); const r = g.next(); if (!r.done) throw new PyError('SyntaxError', 'no se pueden usar llamadas a funciones dentro de un índice al asignar', n.line); return r.value; }
+  text(n) { return n.t === 'name' ? n.n : n.t === 'sub' ? this.text(n.obj) + '[' + repr(this.evNow(n.idx)) + ']' : '…'; }
+  event(line, desc, extra) {
+    if (++this.steps > this.maxSteps) throw new PyError('RuntimeError', 'el programa realizó demasiados pasos (¿ciclo infinito o recursión sin fin?)', line);
+    this.top.line = line;
+    const e = Object.assign({ line, desc, r: this.acc.r, w: this.acc.w }, extra || {}); this.acc = { r: [], w: [] }; return e;
+  }
+  * block(stmts) { for (const s of stmts) { const sig = yield* this.stmt(s); if (sig) return sig; } }
+  * stmt(s) {
+    this.line = s.line; this.top.line = s.line;
+    switch (s.t) {
+      case 'def': {
+        this.glob.vars.set(s.name, new PFunc(s.name, s.params, s.body, s.line, s.locals, s.globs));
+        yield this.event(s.line, `Se define la función ${s.name}(${s.params.join(', ')}): Python solo la guarda, todavía no ejecuta su cuerpo`, { kind: 'def', end: s.end }); return;
+      }
+      case 'global': yield this.event(s.line, `global ${s.names.join(', ')}: dentro de esta función, ese nombre es la variable de afuera`); return;
+      case 'assign': {
+        let v = yield* this.ev(s.value);
+        if (s.op !== '=') { const cur = yield* this.ev(s.target); v = arith(s.op.slice(0, -1), cur, v, s.line); }
+        this.line = s.line; this.top.line = s.line;
+        const tx = this.assign(s.target, v, s.line);
+        yield this.event(s.line, `${tx} = ${repr(v)}`, { end: s.end }); return;
+      }
+      case 'expr': {
+        this.lastShown = null; const v = yield* this.ev(s.e); this.line = s.line; this.top.line = s.line;
+        const isPrint = s.e.t === 'call' && s.e.fn.t === 'name' && s.e.fn.n === 'print';
+        const shown = isPrint ? (this.lastShown || '') : '';
+        const userCall = s.e.t === 'call' && s.e.fn.t === 'name' && this.glob.vars.get(s.e.fn.n) instanceof PFunc;
+        if (userCall) { return; }
+        yield this.event(s.line, shown ? 'Muestra: ' + shown.replace(/\n$/, '') : 'Se ejecuta la instrucción', { end: s.end }); return;
+      }
+      case 'return': {
+        const v = s.e ? yield* this.ev(s.e) : null; this.line = s.line;
+        yield this.event(s.line, `return ${repr(v)}: la función termina y entrega ${repr(v)} a quien la llamó`, { kind: 'return', end: s.end });
+        return { t: 'return', v };
+      }
+      case 'if': {
+        const tv = yield* this.ev(s.test), r = truthy(tv); const d = s.text.replace(/:$/, '');
+        const tt = s.test.t === 'cmp' && s.test.ops.length === 1 && pure(s.test) ? `${repr(yield* this.ev(s.test.first))} ${s.test.ops[0]} ${repr(yield* this.ev(s.test.rest[0]))}` : null;
+        yield this.event(s.line, (tt ? tt : d.replace(/^(if|elif)\s+/, '')) + ' → ' + (r ? 'Verdadero' : 'Falso'), { test: r, end: s.end });
+        if (r) return yield* this.block(s.body);
+        if (s.orelse.length) return yield* this.block(s.orelse); return;
+      }
+      case 'while': {
+        for (;;) {
+          this.line = s.line; const tv = yield* this.ev(s.test), r = truthy(tv);
+          const tt = s.test.t === 'cmp' && s.test.ops.length === 1 && pure(s.test) ? `${repr(yield* this.ev(s.test.first))} ${s.test.ops[0]} ${repr(yield* this.ev(s.test.rest[0]))}` : s.text.replace(/^while\s+|:$/g, '');
+          yield this.event(s.line, tt + ' → ' + (r ? 'Verdadero: se repite el ciclo' : 'Falso: termina el ciclo'), { test: r, end: s.end });
+          if (!r) return;
+          const sig = yield* this.block(s.body); if (sig && sig.t === 'return') return sig; if (sig === 'break') return;
+        }
+      }
+      case 'for': {
+        const it = yield* this.ev(s.iter); const arr = it instanceof PRange ? it.toArray() : Array.isArray(it) ? it.slice() : typeof it === 'string' ? it.split('') : null;
+        if (!arr) throw new PyError('TypeError', `'${tname(it)}' object is not iterable`, s.line);
+        for (const x of arr) {
+          this.line = s.line; this.setName(s.v, x);
+          yield this.event(s.line, `${s.v} = ${repr(x)}`, { end: s.end });
+          const sig = yield* this.block(s.body); if (sig && sig.t === 'return') return sig; if (sig === 'break') return;
+        }
+        yield this.event(s.line, 'El ciclo terminó: no quedan valores', { end: s.end }); return;
+      }
+      case 'break': yield this.event(s.line, 'break: se sale del ciclo'); return 'break';
+      case 'continue': yield this.event(s.line, 'continue: pasa a la siguiente vuelta'); return 'continue';
+      case 'pass': yield this.event(s.line, 'pass: no hace nada'); return;
+    }
+  }
+}
+const BUILTINS = {
+  print(m, args, kw) { const sep = kw.sep !== undefined ? str(kw.sep) : ' ', end = kw.end !== undefined ? str(kw.end) : '\n'; const t = args.map(str).join(sep) + end; m.out += t; m.lastShown = t; return null; },
+  input(m, args, kw, line) {
+    const p = args.length ? str(args[0]) : ''; m.out += p;
+    if (!m.inputs.length) throw new PyError('EOFError', 'no hay más datos de entrada: agrega valores en el recuadro "Datos de entrada"', line);
+    const v = m.inputs.shift(); m.out += v + '\n'; return v;
+  },
+  len(m, a, kw, line) { const x = a[0]; if (Array.isArray(x) || typeof x === 'string') return x.length; if (x instanceof PRange) return x.toArray().length; throw new PyError('TypeError', `object of type '${tname(x)}' has no len()`, line); },
+  range(m, a, kw, line) { if (!a.length || a.some(x => !isInt(x))) throw new PyError('TypeError', 'range() necesita números enteros', line); a = a.map(nv); if (a.length === 1) return new PRange(0, a[0], 1); if (a.length === 2) return new PRange(a[0], a[1], 1); if (a[2] === 0) throw new PyError('ValueError', 'range() arg 3 must not be zero', line); return new PRange(a[0], a[1], a[2]); },
+  int(m, a, kw, line) {
+    const x = a[0]; if (typeof x === 'number') return x; if (typeof x === 'boolean') return x ? 1 : 0; if (isFl(x)) return Math.trunc(x.v);
+    if (typeof x === 'string') { const t = x.trim(); if (/^[+-]?\d+$/.test(t)) return parseInt(t, 10); throw new PyError('ValueError', `invalid literal for int() with base 10: ${sRepr(x)}`, line); }
+    throw new PyError('TypeError', `int() argument must be a string or a number, not '${tname(x)}'`, line);
+  },
+  float(m, a, kw, line) {
+    const x = a[0]; if (isNum(x)) return new PF(nv(x));
+    if (typeof x === 'string') { const t = x.trim().replace(',', '.'); if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(t)) return new PF(parseFloat(t)); throw new PyError('ValueError', `could not convert string to float: ${sRepr(x)}`, line); }
+    throw new PyError('TypeError', `float() argument must be a string or a number, not '${tname(x)}'`, line);
+  },
+  str(m, a) { return str(a[0]); },
+  round(m, a) { return pyRound(a[0], a[1]); },
+  abs(m, a) { const x = a[0]; return isFl(x) ? new PF(Math.abs(x.v)) : Math.abs(nv(x)); },
+};
+
+function run(src, inputs, maxSteps) {
+  LID = 0;
+  const m = new Machine(inputs || [], maxSteps), steps = [];
+  const view = x => {
+    if (x === null) return { k: 'none', v: 'None' }; if (typeof x === 'boolean') return { k: 'bool', v: repr(x) };
+    if (typeof x === 'number') return { k: 'int', v: String(x) }; if (isFl(x)) return { k: 'float', v: repr(x) };
+    if (typeof x === 'string') return { k: 'str', v: x }; if (Array.isArray(x)) return { k: 'list', id: x.__id, items: x.map(view) };
+    if (x instanceof PFunc) return { k: 'func', v: `${x.name}(${x.params.join(', ')})` };
+    if (x instanceof PRange) return { k: 'range', v: repr(x) }; return { k: 'obj', v: repr(x) };
+  };
+  const snap = () => m.frames.map(f => { const o = {}; for (const [k, v] of f.vars) o[k] = view(v); return { name: f.name === '__global__' ? null : f.name, line: f.line, callLine: f.callLine || 0, vars: o, args: f.args || null }; });
+  let error = null, prog;
+  steps.push({ line: 0, desc: 'Inicio del programa', frames: snap(), outLen: 0, r: [], w: [] });
+  try {
+    prog = parse(src);
+    const g = m.block(prog);
+    for (let r = g.next(); !r.done; r = g.next()) { const e = r.value; e.frames = snap(); e.outLen = m.out.length; steps.push(e); }
+  } catch (e) {
+    if (!(e instanceof PyError)) throw e;
+    error = { type: e.pytype, msg: e.message, line: e.line || m.line || 0 };
+    if (e.pytype !== 'SyntaxError' && e.pytype !== 'IndentationError') steps.push({ line: error.line, desc: `Error: ${e.pytype}`, frames: snap(), outLen: m.out.length, r: [], w: [], error });
+  }
+  if (!error) steps.push({ line: 0, desc: 'Fin del programa', frames: snap(), outLen: m.out.length, r: [], w: [], end: true });
+  return { steps, out: m.out, error };
+}
+const api = { run, parse, repr, PF };
+if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PyMini = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>window.PROGS = {"boleta-repetida": {"code": "print(\"========================\")\nprint(\"   SUPERMERCADO NORTE\")\nprint(\"========================\")\nprint(\"Arroz        1990\")\nprint(\"Aceite       3490\")\nprint(\"========================\")\nprint(\"Total        5480\")\nprint(\"========================\")\nprint(\"   Gracias por su compra\")\nprint(\"========================\")", "inputs": []}, "boleta-funcion": {"code": "def mostrar_linea():\n    print(\"========================\")\n\nmostrar_linea()\nprint(\"   SUPERMERCADO NORTE\")\nmostrar_linea()\nprint(\"Arroz        1990\")\nprint(\"Aceite       3490\")\nmostrar_linea()\nprint(\"Total        5480\")\nmostrar_linea()\nprint(\"   Gracias por su compra\")\nmostrar_linea()", "inputs": []}, "boleta-param": {"code": "def mostrar_linea(simbolo):\n    print(simbolo * 24)\n\nmostrar_linea(\"=\")\nprint(\"   SUPERMERCADO NORTE\")\nmostrar_linea(\"-\")\nprint(\"Arroz        1990\")\nprint(\"Aceite       3490\")\nmostrar_linea(\"-\")\nprint(\"Total        5480\")\nmostrar_linea(\"=\")", "inputs": []}, "saludar": {"code": "def saludar():\n    print(\"Bienvenido a Supermercado Norte\")\n    print(\"Atendido en la caja 3\")\n\nprint(\"Abriendo la caja...\")\nsaludar()\nprint(\"Caja lista\")", "inputs": []}, "despedir-no-llama": {"code": "def despedir():\n    print(\"Gracias por su compra\")\n\nprint(\"Total:\", 5990)", "inputs": []}, "despedir-llama": {"code": "def despedir():\n    print(\"Gracias por su compra\")\n\nprint(\"Total:\", 5990)\ndespedir()\ndespedir()", "inputs": []}, "dos-llamadas": {"code": "def saludar():\n    print(\"Bienvenido\")\n\nsaludar()\nsaludar()\nsaludar()", "inputs": []}, "llamar-antes": {"code": "saludar()\n\ndef saludar():\n    print(\"Bienvenido\")", "inputs": []}, "partes": {"code": "def calcular_subtotal(precio, cantidad):\n    subtotal = precio * cantidad\n    return subtotal\n\nmonto = calcular_subtotal(1990, 3)\nprint(\"Monto:\", monto)", "inputs": []}, "orden-args": {"code": "def descontar(total, porcentaje):\n    return total - total * porcentaje // 100\n\nprint(descontar(5000, 10))\nprint(descontar(10, 5000))", "inputs": []}, "ya-usaban": {"code": "nombre = input(\"Nombre: \")\nn = len(nombre)\nprint(\"Largo:\", n)\nprecio = int(input(\"Precio: \"))\nprint(round(precio / 3, 1))", "inputs": ["Camila", "1990"]}, "args-faltan": {"code": "def calcular_subtotal(precio, cantidad):\n    return precio * cantidad\n\nprint(calcular_subtotal(1990))", "inputs": []}, "args-sobran": {"code": "def calcular_subtotal(precio, cantidad):\n    return precio * cantidad\n\nprint(calcular_subtotal(1990, 3, 5))", "inputs": []}, "con-retorno": {"code": "def descontar(total, porcentaje):\n    return total - total * porcentaje // 100\n\na_pagar = descontar(5000, 10)\nprint(\"A pagar:\", a_pagar)\nprint(\"Con 20 %:\", descontar(5000, 20))\nif descontar(30000, 20) < 25000:\n    print(\"Queda bajo 25000\")", "inputs": []}, "sin-retorno": {"code": "def mostrar_encabezado(local):\n    print(\"==================\")\n    print(local)\n    print(\"==================\")\n\nmostrar_encabezado(\"SUPERMERCADO NORTE\")\nresultado = mostrar_encabezado(\"CAJA 3\")\nprint(\"resultado vale\", resultado)", "inputs": []}, "iva-print": {"code": "def calcular_iva(neto):\n    print(neto * 19 // 100)\n\niva = calcular_iva(10000)\ntotal = 10000 + iva\nprint(\"Total:\", total)", "inputs": []}, "iva-return": {"code": "def calcular_iva(neto):\n    return neto * 19 // 100\n\niva = calcular_iva(10000)\ntotal = 10000 + iva\nprint(\"Total:\", total)", "inputs": []}, "return-termina": {"code": "def f():\n    print(\"A\")\n    return 1\n    print(\"B\")\n\nprint(f())", "inputs": []}, "return-varios": {"code": "def es_par(n):\n    if n % 2 == 0:\n        return True\n    return False\n\nprint(es_par(7))\nprint(es_par(10))", "inputs": []}, "llama-otra": {"code": "def calcular_subtotal(precio, cantidad):\n    return precio * cantidad\n\ndef mostrar_linea(producto, precio, cantidad):\n    subtotal = calcular_subtotal(precio, cantidad)\n    print(producto, cantidad, \"x\", precio, \"=\", subtotal)\n\n# Programa principal\nmostrar_linea(\"Arroz\", 1990, 3)\nmostrar_linea(\"Aceite\", 3490, 2)", "inputs": []}, "def-despues": {"code": "def mostrar_linea(precio, cantidad):\n    print(calcular_subtotal(precio, cantidad))\n\nmostrar_linea(1990, 3)\n\ndef calcular_subtotal(precio, cantidad):\n    return precio * cantidad", "inputs": []}, "alc-mismo": {"code": "total = 100\n\ndef calcular():\n    total = 5000\n    print(total)\n\ncalcular()\nprint(total)", "inputs": []}, "alc-local": {"code": "def calcular():\n    subtotal = 5970\n    print(subtotal)\n\ncalcular()\nprint(subtotal)", "inputs": []}, "alc-leer-global": {"code": "IVA = 19\n\ndef con_iva(neto):\n    return neto + neto * IVA // 100\n\nprint(con_iva(10000))", "inputs": []}, "alc-unbound": {"code": "contador = 0\n\ndef sumar_uno():\n    contador = contador + 1\n\nsumar_uno()\nprint(contador)", "inputs": []}, "alc-global": {"code": "contador = 0\n\ndef sumar_uno():\n    global contador\n    contador = contador + 1\n\nsumar_uno()\nsumar_uno()\nprint(contador)", "inputs": []}, "alc-parametro": {"code": "def duplicar(n):\n    n = n * 2\n    return n\n\nx = 5\ny = duplicar(x)\nprint(x, y)", "inputs": []}, "arr-modifica": {"code": "def poner_cero(v):\n    for i in range(len(v)):\n        v[i] = 0\n\ndatos = [1, 2, 3]\nponer_cero(datos)\nprint(datos)", "inputs": []}, "arr-reasigna": {"code": "def llenar(v):\n    v = [0, 0, 0]\n\ndatos = [1, 2, 3]\nllenar(datos)\nprint(datos)", "inputs": []}, "arr-retorna": {"code": "def crear_ceros(n):\n    v = [0] * n\n    return v\n\na = crear_ceros(3)\na[1] = 7\nprint(a)", "inputs": []}, "arr-promedio": {"code": "def calcular_promedio(v):\n    suma = 0\n    for i in range(len(v)):\n        suma = suma + v[i]\n    return suma / len(v)\n\nnotas = [5.5, 3.8, 6.2, 4.0]\ndias = [8000, 12000, 9000]\nprint(calcular_promedio(notas))\nprint(calcular_promedio(dias))", "inputs": []}, "arr-posicion": {"code": "def posicion_mayor(v):\n    mayor = v[0]\n    pos = 0\n    for i in range(1, len(v)):\n        if v[i] > mayor:\n            mayor = v[i]\n            pos = i\n    return pos\n\ndias = [\"Lunes\", \"Martes\", \"Miércoles\"]\npasos = [8000, 12000, 9000]\npos = posicion_mayor(pasos)\nprint(dias[pos], \"con\", pasos[pos])", "inputs": []}, "arr-matriz": {"code": "def suma_fila(m, f):\n    suma = 0\n    for c in range(len(m[0])):\n        suma = suma + m[f][c]\n    return suma\n\nm = [[2, 4, 6],\n     [1, 3, 5]]\nprint(suma_fila(m, 0))\nprint(suma_fila(m, 1))", "inputs": []}, "actividad": {"code": "def pedir_entero(mensaje, minimo, maximo):\n    valor = int(input(mensaje))\n    while valor < minimo or valor > maximo:\n        print(\"Debe estar entre\", minimo, \"y\", maximo)\n        valor = int(input(mensaje))\n    return valor\n\ndef calcular_subtotal(precio, cantidad):\n    return precio * cantidad\n\ndef aplicar_descuento(subtotal):\n    descuento = 0\n    if subtotal >= 20000:\n        descuento = subtotal * 10 // 100\n    return subtotal - descuento\n\ndef mostrar_boleta(subtotal, total):\n    print(\"Subtotal:\", subtotal)\n    print(\"Descuento:\", subtotal - total)\n    print(\"Total:\", total)\n\n# Programa principal\nprecio = pedir_entero(\"Precio: \", 1, 99999)\ncantidad = pedir_entero(\"Cantidad: \", 1, 99)\nsubtotal = calcular_subtotal(precio, cantidad)\ntotal = aplicar_descuento(subtotal)\nmostrar_boleta(subtotal, total)", "inputs": ["12990", "2"]}, "vf1": {"code": "def poner_cero(v):\n    for i in range(len(v)):\n        v[i] = 0\n\ndatos = [1, 2, 3]\nponer_cero(datos)\nprint(datos)", "inputs": []}, "vf2": {"code": "def duplicar(n):\n    n = n * 2\n\nx = 5\nduplicar(x)\nprint(x)", "inputs": []}, "vf3": {"code": "def llenar(v):\n    v = [0, 0, 0]\n\ndatos = [1, 2, 3]\nllenar(datos)\nprint(datos)", "inputs": []}, "vf5": {"code": "def posicion_mayor(v):\n    pos = 0\n    for i in range(1, len(v)):\n        if v[i] > v[pos]:\n            pos = i\n    return pos\n\nnotas = [4, 7, 5]\nprint(posicion_mayor(notas))", "inputs": []}, "vf6": {"code": "def buscar(v, x):\n    pos = -1\n    for i in range(len(v)):\n        if v[i] == x:\n            pos = i\n    return pos\n\nprint(buscar([3, 5, 3], 3))", "inputs": []}, "vf7": {"code": "def suma_fila(m, i):\n    s = 0\n    for j in range(len(m[i])):\n        s = s + m[i][j]\n    return s\n\nm = [[1, 2, 3], [4, 5, 6]]\nprint(suma_fila(m, 1))", "inputs": []}, "pasos": {"code": "def pedir_entero(mensaje, minimo, maximo):\n    valor = int(input(mensaje))\n    while valor < minimo or valor > maximo:\n        print(\"Debe estar entre\", minimo, \"y\", maximo)\n        valor = int(input(mensaje))\n    return valor\n\ndef cargar_pasos(dias):\n    pasos = [0] * len(dias)\n    for i in range(len(dias)):\n        pasos[i] = pedir_entero(dias[i] + \": \", 0, 50000)\n    return pasos\n\ndef calcular_promedio(v):\n    suma = 0\n    for i in range(len(v)):\n        suma = suma + v[i]\n    return suma / len(v)\n\ndef posicion_mayor(v):\n    mayor = -99999999\n    pos = 0\n    for i in range(len(v)):\n        if v[i] > mayor:\n            mayor = v[i]\n            pos = i\n    return pos\n\ndef posicion_menor(v):\n    menor = 99999999\n    pos = 0\n    for i in range(len(v)):\n        if v[i] < menor:\n            menor = v[i]\n            pos = i\n    return pos\n\ndef mostrar_sobre(dias, pasos, limite):\n    for i in range(len(pasos)):\n        if pasos[i] > limite:\n            print(dias[i], \":\", pasos[i])\n\n# Programa principal\ndias = [\"Lunes\", \"Martes\", \"Miércoles\", \"Jueves\",\n        \"Viernes\", \"Sábado\", \"Domingo\"]\npasos = cargar_pasos(dias)\npromedio = calcular_promedio(pasos)\nprint(\"Promedio:\", round(promedio, 1))\nprint(\"Sobre el promedio:\")\nmostrar_sobre(dias, pasos, promedio)\npos = posicion_mayor(pasos)\nprint(\"Más pasos:\", dias[pos], \"con\", pasos[pos])\npos = posicion_menor(pasos)\nprint(\"Menos pasos:\", dias[pos], \"con\", pasos[pos])", "inputs": ["8000", "12000", "60000", "9000", "15000", "7000", "20000", "3000"], "max": 20000}, "buses": {"code": "def pedir_entero(mensaje, minimo, maximo):\n    valor = int(input(mensaje))\n    while valor < minimo or valor > maximo:\n        print(\"Debe estar entre\", minimo, \"y\", maximo)\n        valor = int(input(mensaje))\n    return valor\n\ndef cargar_buses(destinos, capacidades):\n    for i in range(len(destinos)):\n        destinos[i] = input(\"Destino: \")\n        capacidades[i] = pedir_entero(\"Asientos: \", 20, 60)\n\ndef buscar_destino(destinos, destino):\n    pos = -1\n    i = 0\n    while i < len(destinos) and pos == -1:\n        if destinos[i] == destino:\n            pos = i\n        i = i + 1\n    return pos\n\ndef porcentaje(vendidos, capacidad):\n    return vendidos * 100 / capacidad\n\ndef vender(destinos, capacidades, vendidos):\n    destino = input(\"Destino: \")\n    pos = buscar_destino(destinos, destino)\n    if pos == -1:\n        print(\"No hay buses a\", destino)\n    else:\n        cantidad = pedir_entero(\"Pasajes: \", 1, 60)\n        libres = capacidades[pos] - vendidos[pos]\n        if cantidad > libres:\n            print(\"Solo quedan\", libres, \"asientos\")\n        else:\n            vendidos[pos] = vendidos[pos] + cantidad\n            print(\"Venta realizada\")\n\ndef mostrar_ocupacion(destinos, capacidades, vendidos):\n    for i in range(len(destinos)):\n        p = porcentaje(vendidos[i], capacidades[i])\n        print(destinos[i], \":\", round(p, 1), \"%\")\n\ndef posicion_mas_lleno(capacidades, vendidos):\n    mayor = -99999999\n    pos = 0\n    for i in range(len(vendidos)):\n        p = porcentaje(vendidos[i], capacidades[i])\n        if p > mayor:\n            mayor = p\n            pos = i\n    return pos\n\ndef mostrar_menu():\n    print(\"1) Vender pasajes  2) Ver ocupación\")\n    print(\"3) Bus más lleno   4) Salir\")\n\n# Programa principal\nn = pedir_entero(\"Cantidad de buses: \", 1, 20)\ndestinos = [\"\"] * n\ncapacidades = [0] * n\nvendidos = [0] * n\ncargar_buses(destinos, capacidades)\nmostrar_menu()\nopcion = pedir_entero(\"Opción: \", 1, 4)\nwhile opcion != 4:\n    if opcion == 1:\n        vender(destinos, capacidades, vendidos)\n    elif opcion == 2:\n        mostrar_ocupacion(destinos, capacidades, vendidos)\n    else:\n        pos = posicion_mas_lleno(capacidades, vendidos)\n        print(\"Más lleno:\", destinos[pos])\n    mostrar_menu()\n    opcion = pedir_entero(\"Opción: \", 1, 4)", "inputs": ["3", "Arica", "30", "Iquique", "40", "Calama", "25", "1", "Arica", "10", "1", "Calama", "30", "2", "3", "4"], "max": 20000}, "ayudantes": {"code": "def pedir_entero(mensaje, minimo, maximo):\n    valor = int(input(mensaje))\n    while valor < minimo or valor > maximo:\n        print(\"Debe estar entre\", minimo, \"y\", maximo)\n        valor = int(input(mensaje))\n    return valor\n\ndef pedir_real(mensaje, minimo, maximo):\n    valor = float(input(mensaje))\n    while valor < minimo or valor > maximo:\n        print(\"Debe estar entre\", minimo, \"y\", maximo)\n        valor = float(input(mensaje))\n    return valor\n\ndef cargar_postulantes(nombres, promedios, notas, evals):\n    for i in range(len(nombres)):\n        nombres[i] = input(\"Nombre: \")\n        promedios[i] = pedir_real(\"Promedio: \", 1, 7)\n        for j in range(len(evals)):\n            notas[i][j] = pedir_real(evals[j] + \": \", 1, 7)\n\ndef nota_ramo(notas, pesos, i):\n    nota = 0\n    for j in range(len(pesos)):\n        nota = nota + notas[i][j] * pesos[j]\n    return nota\n\ndef tiene_roja(notas, i):\n    roja = False\n    for j in range(len(notas[i])):\n        if notas[i][j] < 4.0:\n            roja = True\n    return roja\n\ndef motivo(notas, pesos, i):\n    texto = \"\"\n    if nota_ramo(notas, pesos, i) < 5.0:\n        texto = \"nota del ramo bajo 5,0\"\n    elif tiene_roja(notas, i):\n        texto = \"evaluación bajo 4,0\"\n    return texto\n\ndef calcular_puntajes(notas, pesos, promedios):\n    puntajes = [0] * len(promedios)\n    for i in range(len(promedios)):\n        if motivo(notas, pesos, i) == \"\":\n            ramo = nota_ramo(notas, pesos, i)\n            puntajes[i] = 0.6 * ramo + 0.4 * promedios[i]\n    return puntajes\n\ndef posicion_mejor(puntajes, elegido):\n    mayor = -99999999\n    pos = -1\n    for i in range(len(puntajes)):\n        if puntajes[i] > 0 and elegido[i] == False:\n            if puntajes[i] > mayor:\n                mayor = puntajes[i]\n                pos = i\n    return pos\n\ndef seleccionar(nombres, puntajes, elegido, k):\n    for c in range(k):\n        pos = posicion_mejor(puntajes, elegido)\n        if pos != -1:\n            elegido[pos] = True\n            puntaje = round(puntajes[pos], 2)\n            print(c + 1, nombres[pos], puntaje)\n\ndef mostrar_otros(nombres, notas, pesos, elegido):\n    for i in range(len(nombres)):\n        if elegido[i] == False:\n            texto = motivo(notas, pesos, i)\n            if texto == \"\":\n                texto = \"sin cupo\"\n            print(nombres[i], \":\", texto)\n\n# Programa principal\nevals = [\"Cátedra 1\", \"Cátedra 2\", \"Cátedra 3\", \"Examen\"]\npesos = [0.20, 0.20, 0.25, 0.35]\nn = pedir_entero(\"Postulantes: \", 1, 30)\nk = pedir_entero(\"Cupos: \", 1, n)\nnombres = [\"\"] * n\npromedios = [0] * n\nnotas = [[0] * 4 for f in range(n)]\ncargar_postulantes(nombres, promedios, notas, evals)\npuntajes = calcular_puntajes(notas, pesos, promedios)\nelegido = [False] * n\nprint(\"Seleccionados:\")\nseleccionar(nombres, puntajes, elegido, k)\nprint(\"No seleccionados:\")\nmostrar_otros(nombres, notas, pesos, elegido)", "inputs": ["4", "1", "Ana", "6.0", "6.5", "6.0", "5.5", "6.2", "Bruno", "5.5", "5.0", "4.5", "6.0", "5.5", "Carla", "6.5", "3.5", "6.5", "6.8", "6.5", "Diego", "4.8", "4.2", "4.5", "4.0", "4.8"], "max": 30000}, "ej-cadena": {"code": "def clasificar_cadena(r):\n    largo = len(r)\n    if largo >= 20:\n        categoria = \"Grande\"\n    elif largo >= 15:\n        categoria = \"Mediana\"\n    else:\n        categoria = \"Pequeña\"\n    return categoria\n\n# Programa principal\ncadena = input(\"Cadena: \")\nprint(\"Categoría:\", clasificar_cadena(cadena))", "inputs": ["Ingenieria Civil"]}, "ej-posiciones": {"code": "def mostrar_posiciones(v, k):\n    encontrado = False\n    for i in range(len(v)):\n        if v[i] == k:\n            print(i)\n            encontrado = True\n    if not encontrado:\n        print(k, \"no está en el vector\")\n\n# Programa principal\nv = [4, 7, 2, 7, 9, 7]\nk = int(input(\"Valor a buscar: \"))\nmostrar_posiciones(v, k)", "inputs": ["7"]}, "ej-labs": {"code": "def laboratorio_mayor(v1, v2):\n    pos = 0\n    for i in range(1, len(v1)):\n        if v1[i] > v1[pos]:\n            pos = i\n    print(v2[pos])\n    return v1[pos]\n\n# Programa principal\ntemperaturas = [21.5, 19.0, 24.3, 22.8]\nnombres = [\"Química\", \"Física\", \"Biología\", \"Geología\"]\nmayor = laboratorio_mayor(temperaturas, nombres)\nprint(\"Temperatura:\", mayor)", "inputs": []}, "g8-primo": {"code": "def es_primo(n):\n    if n < 2:\n        return False\n    for d in range(2, n):\n        if n % d == 0:\n            return False\n    return True\n\n# Programa principal\nN = int(input(\"Ingrese N: \"))\nfor n in range(1, N + 1):\n    if es_primo(n):\n        print(n, end=\" \")\nprint()", "inputs": ["20"]}, "err-indice": {"code": "def ultimo(v):\n    return v[len(v)]\n\nprint(ultimo([4, 9, 2]))", "inputs": []}, "libre": {"code": "def doble(n):\n    return n * 2\n\nprint(doble(21))", "inputs": []}};</script>
+<script>
+/* Interfaz: visores paso a paso, verdadero/falso, quiz y navegación. */
+(function () {
+'use strict';
+const PROGS = window.PROGS, PM = window.PyMini;
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const KW = new Set(['def', 'return', 'if', 'elif', 'else', 'while', 'for', 'in', 'and', 'or', 'not', 'break', 'continue', 'pass', 'global', 'True', 'False', 'None']);
+const BI = new Set(['print', 'input', 'len', 'range', 'int', 'float', 'str', 'round', 'abs']);
+function hl(line) {
+  let out = '', prevDef = false;
+  const re = /(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\d+\.?\d*)|([A-Za-z_À-ɏ][\wÀ-ɏ]*)|([\s\S])/g; let m;
+  while ((m = re.exec(line))) {
+    if (m[1]) out += '<span class="cm">' + esc(m[1]) + '</span>';
+    else if (m[2]) out += '<span class="s">' + esc(m[2]) + '</span>';
+    else if (m[3]) out += '<span class="nu">' + m[3] + '</span>';
+    else if (m[4]) { const w = m[4]; if (prevDef) { out += '<span class="fn">' + w + '</span>'; prevDef = false; } else if (KW.has(w)) { out += '<span class="k">' + w + '</span>'; prevDef = w === 'def'; } else if (BI.has(w)) out += '<span class="bi">' + w + '</span>'; else out += w; }
+    else out += esc(m[5]);
+  }
+  return out;
+}
+const HINTS = {
+  IndexError: 'El índice no existe: en un vector de tamaño n los índices válidos van de 0 a n − 1.',
+  NameError: 'Python no conoce ese nombre en este punto. ¿La función está definida antes de llamarla? ¿La variable existe en este lugar del programa (alcance)?',
+  UnboundLocalError: 'Al asignar a una variable dentro de una función, Python la considera local en toda la función, y aquí se lee antes de tener valor. Usa un parámetro y return (o global).',
+  EOFError: 'El programa pidió más datos de los que hay. Agrega valores en «Datos de entrada», uno por línea.',
+  ValueError: 'El valor ingresado no se puede convertir al tipo pedido.',
+  ZeroDivisionError: 'No se puede dividir por cero.',
+  RecursionError: 'La función se llama a sí misma sin detenerse.',
+  SyntaxError: 'Hay un error de escritura en el código.', IndentationError: 'Revisa la sangría (los espacios al inicio de la línea).',
+  RuntimeError: 'El programa tardó demasiados pasos: revisa los ciclos.'
+};
+function hint(e) {
+  if (e.type === 'TypeError') {
+    if (/missing/.test(e.msg)) return 'Faltan argumentos en la llamada: cada parámetro necesita un valor.';
+    if (/positional argument/.test(e.msg)) return 'Sobran argumentos en la llamada: debe haber uno por cada parámetro.';
+    if (/NoneType/.test(e.msg)) return 'Hay un None en la operación: una función sin return entrega None.';
+    return 'Los tipos de los valores no son compatibles con la operación.';
+  }
+  return HINTS[e.type] || '';
+}
+const LET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+function mount(host) {
+  const id = host.dataset.ex, title = host.dataset.title || 'Ejemplo', prog = PROGS[id];
+  if (!prog) { host.textContent = 'Falta el programa ' + id; return; }
+  let code = prog.code, inputs = prog.inputs.slice(), editing = false, res = null, idx = 0, timer = null, letters = {};
+  host.innerHTML = `<div class="rn"><div class="rn-head"><span class="rn-title"></span><div class="ctl"><button class="btn sm" type="button" data-a="edit">Editar código</button><button class="btn sm" type="button" data-a="reset">Restablecer</button></div></div>
+  <div class="rn-grid"><div class="rn-left"><div class="code" data-r="code"></div>
+  <div data-r="edwrap" hidden><div class="lbl">Escribe tu versión y pulsa Ejecutar.</div><textarea class="codeed" spellcheck="false" aria-label="Código editable"></textarea><div class="ctl" style="margin-top:6px"><button class="btn pri sm" type="button" data-a="apply">Ejecutar</button></div></div>
+  <div data-r="inwrap"><div class="lbl">Datos de entrada <span>(uno por línea, en el orden en que los pide <code>input</code>)</span></div><textarea class="inp" spellcheck="false" aria-label="Datos de entrada"></textarea></div>
+  <div class="ctl"><button class="btn sm" type="button" data-a="first" aria-label="Al inicio">⏮</button><button class="btn sm" type="button" data-a="prev" aria-label="Paso anterior">◀ Anterior</button><button class="btn pri sm" type="button" data-a="next" aria-label="Siguiente paso">Siguiente ▶</button><button class="btn sm" type="button" data-a="last" aria-label="Al final">⏭</button><button class="btn sm" type="button" data-a="play">Reproducir</button></div>
+  <div class="ctl"><input type="range" min="0" max="0" value="0" aria-label="Paso"><span class="count"></span></div></div>
+  <div class="rn-right"><div class="desc" data-r="desc"></div>
+  <div class="mem"><div class="mem-h"><h4>Pila de llamadas</h4><span class="legend"><span><i style="background:var(--blue)"></i>leído</span><span><i style="background:var(--mag)"></i>escrito</span></span></div><div class="stack" data-r="stack"></div><div class="heap" data-r="heap"></div></div>
+  <div class="con"><span class="tag">Salida</span><pre data-r="out"></pre></div></div></div></div>`;
+  $('.rn-title', host).textContent = title;
+  const R = n => $('[data-r="' + n + '"]', host), slider = $('input[type=range]', host), count = $('.count', host);
+  const taIn = $('textarea.inp', host), taCode = $('textarea.codeed', host);
+  taIn.value = inputs.join('\n');
+  if (!inputs.length && !/input\(/.test(code)) R('inwrap').hidden = true;
+
+  function execute() {
+    stop(); const ins = taIn.value.split('\n').filter((x, k, a) => x !== '' || k < a.length - 1);
+    res = PM.run(code, ins, prog.max || 8000); idx = 0; letters = {};
+    // letras estables para los vectores referenciados desde variables
+    res.steps.forEach(s => s.frames.forEach(f => Object.values(f.vars).forEach(v => { if (v.k === 'list' && !letters[v.id]) letters[v.id] = LET[Object.keys(letters).length % 26]; })));
+    slider.max = String(res.steps.length - 1); renderCode(); render();
+    if (!R('inwrap').hidden || /input\(/.test(code)) R('inwrap').hidden = false;
+  }
+  function renderCode() {
+    R('code').innerHTML = code.split('\n').map((l, k) => `<div class="ln" data-n="${k + 1}"><span class="no">${k + 1}</span><span>${hl(l) || ' '}</span></div>`).join('');
+  }
+  function valHtml(v) { return v.k === 'str' ? '"' + esc(v.v) + '"' : esc(v.v); }
+  function cellHtml(v, key, cls) {
+    return `<div class="cell ${cls}">${v.k === 'list' ? '[…]' : valHtml(v)}</div>`;
+  }
+  function arrHtml(L, W, Rd) {
+    const key = (id, i) => id + ':' + i;
+    const isMat = L.items.length && L.items.every(x => x.k === 'list');
+    if (isMat) {
+      const cols = Math.max(...L.items.map(x => x.items.length));
+      let h = `<div class="mat" style="grid-template-columns:auto repeat(${cols},minmax(42px,auto))"><span></span>`;
+      for (let c = 0; c < cols; c++) h += `<span class="hd">${c}</span>`;
+      L.items.forEach((row, r) => { h += `<span class="hd">${r}</span>`; row.items.forEach((x, c) => { const k = key(row.id, c), cls = W.has(k) ? 'm' : Rd.has(k) ? 'b' : ''; h += `<div class="cell ${cls}">${valHtml(x)}</div>`; }); });
+      return h + '</div>';
+    }
+    if (!L.items.length) return '<span class="none" style="color:var(--free-ink);font-style:italic">vacío</span>';
+    return '<div class="arr-row">' + L.items.map((x, i) => { const k = key(L.id, i), cls = W.has(k) ? 'm' : Rd.has(k) ? 'b' : ''; return `<div class="cellw">${cellHtml(x, k, cls)}<span class="ix">${i}</span></div>`; }).join('') + '</div>';
+  }
+  function render() {
+    const s = res.steps[idx], prev = res.steps[idx - 1] || null;
+    // código
+    const top = s.frames.length - 1;
+    $$('.ln', host).forEach(e => e.className = 'ln');
+    if (s.error) { const e = R('code').querySelector(`.ln[data-n="${s.error.line}"]`); if (e) e.classList.add('err'); }
+    else if (res.error && idx === res.steps.length - 1 && res.error.line) { const e = R('code').querySelector(`.ln[data-n="${res.error.line}"]`); if (e) e.classList.add('err'); }
+    s.frames.forEach((f, k) => { if (k < top && f.line) { const e = R('code').querySelector(`.ln[data-n="${f.line}"]`); if (e) e.classList.add('wait'); } });
+    if (s.line && !s.error) for (let n = s.line; n <= (s.end || s.line); n++) { const e = R('code').querySelector(`.ln[data-n="${n}"]`); if (e) { e.classList.remove('wait'); e.classList.add('cur'); } }
+    const cur = R('code').querySelector('.cur, .err'); if (cur) { const c = R('code'), t = cur.offsetTop, h = c.clientHeight; if (t < c.scrollTop + 20 || t > c.scrollTop + h - 40) c.scrollTop = Math.max(0, t - h / 2); }
+    // descripción
+    const d = R('desc'); d.className = 'desc' + (s.error ? ' err' : s.kind === 'return' ? ' ret' : s.kind === 'call' ? ' call' : '');
+    d.textContent = s.error ? `Error en la línea ${s.error.line}: ${s.error.type}: ${s.error.msg}` : s.desc;
+    // pila
+    const pf = prev ? prev.frames : [];
+    const stack = R('stack'); stack.innerHTML = '';
+    const heapOwners = {};
+    for (let k = s.frames.length - 1; k >= 0; k--) {
+      const f = s.frames[k], p = pf[k] && pf[k].name === f.name ? pf[k] : null;
+      const el = document.createElement('div'); el.className = 'fr' + (k === top ? ' top' : '') + (k > pf.length - 1 && k === top && s.kind === 'call' ? ' new' : '');
+      const name = f.name === null ? 'Programa principal' : f.name + '(' + (f.args ? f.args.map(a => a.split(' = ')[0]).join(', ') : '') + ')';
+      const sub = f.name === null ? (top > 0 ? 'en pausa mientras se ejecuta la función' : 'variables globales') : 'llamada desde la línea ' + f.callLine;
+      let vars = '';
+      for (const n in f.vars) {
+        const v = f.vars[n], pv = p ? p.vars[n] : null, chg = !pv || JSON.stringify(pv) !== JSON.stringify(v);
+        let body;
+        if (v.k === 'list') { body = `<span class="vv ref">→ vector ${letters[v.id]}</span>`; (heapOwners[v.id] = heapOwners[v.id] || { v, o: [] }).o.push([n, f.name]); }
+        else if (v.k === 'func') body = `<span class="vv fnv">función</span>`;
+        else body = `<span class="vv">${valHtml(v)}</span>`;
+        vars += `<span class="var${chg && prev && v.k !== 'func' ? ' chg' : ''}"><span class="vn">${esc(n)}</span>${body}</span>`;
+      }
+      el.innerHTML = `<div class="fr-h"><span>${esc(name)}</span><small>${esc(sub)}</small></div><div class="fr-b">${vars || '<span class="none">sin variables todavía</span>'}</div>`;
+      stack.appendChild(el);
+    }
+    const Rd = new Set(s.r.map(c => c.id + ':' + c.i)), W = new Set(s.w.map(c => c.id + ':' + c.i));
+    R('heap').innerHTML = Object.keys(heapOwners).map(id => { const { v, o } = heapOwners[id]; return `<div class="hp"><div class="hp-h"><b>Vector ${letters[id]}</b>${o.map(x => `<span class="chip${x[1] ? ' f' : ''}">${esc(x[0])}${x[1] ? ' · en ' + esc(x[1]) : ''}</span>`).join('')}</div>${arrHtml(v, W, Rd)}</div>`; }).join('');
+    // salida
+    let out = res.out.slice(0, s.outLen); const last = idx === res.steps.length - 1;
+    let h = esc(out);
+    if (res.error && last) h += `<span class="er">${esc(res.error.type)}: ${esc(res.error.msg)}</span><span class="hint">Línea ${res.error.line}. ${esc(hint(res.error))}</span>`;
+    R('out').innerHTML = h || '<span style="color:var(--free-ink)">(aún no se despliega nada)</span>';
+    slider.value = String(idx); count.textContent = 'Paso ' + idx + ' de ' + (res.steps.length - 1);
+    $('[data-a=first]', host).disabled = $('[data-a=prev]', host).disabled = idx === 0;
+    $('[data-a=next]', host).disabled = $('[data-a=last]', host).disabled = last;
+    if (last) stop();
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } const b = $('[data-a=play]', host); if (b) b.textContent = 'Reproducir'; }
+  function go(n) { idx = Math.max(0, Math.min(res.steps.length - 1, n)); render(); }
+  host.addEventListener('click', e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return; const a = b.dataset.a;
+    if (a === 'next') go(idx + 1); else if (a === 'prev') go(idx - 1); else if (a === 'first') { stop(); go(0); } else if (a === 'last') { stop(); go(1e9); }
+    else if (a === 'play') { if (timer) stop(); else { if (idx >= res.steps.length - 1) go(0); b.textContent = 'Pausar'; timer = setInterval(() => { if (idx >= res.steps.length - 1) stop(); else go(idx + 1); }, 750); } }
+    else if (a === 'edit') { editing = !editing; R('edwrap').hidden = !editing; R('code').hidden = editing; taCode.value = code; b.textContent = editing ? 'Ver el visor' : 'Editar código'; if (editing) { R('inwrap').hidden = false; stop(); } }
+    else if (a === 'apply') { code = taCode.value; editing = false; R('edwrap').hidden = true; R('code').hidden = false; $('[data-a=edit]', host).textContent = 'Editar código'; execute(); }
+    else if (a === 'reset') { code = prog.code; taIn.value = prog.inputs.join('\n'); editing = false; R('edwrap').hidden = true; R('code').hidden = false; $('[data-a=edit]', host).textContent = 'Editar código'; execute(); }
+  });
+  taIn.addEventListener('change', execute);
+  slider.addEventListener('input', () => { stop(); go(+slider.value); });
+  execute();
+}
+
+/* ---------- verdadero / falso ---------- */
+function mountVF(host) {
+  const d = JSON.parse(host.dataset.q);
+  host.className = 'qbox';
+  host.innerHTML = `<div class="qh">Afirmación ${d.n}</div><p style="margin:0;font-weight:500"></p>${d.code ? '<pre class="static"></pre>' : ''}<div class="vfrow"><button class="opt" type="button" data-v="1">Verdadero</button><button class="opt" type="button" data-v="0">Falso</button></div><div class="fb"></div>`;
+  $('p', host).textContent = d.s; if (d.code) $('pre', host).textContent = d.code;
+  $$('.opt', host).forEach(b => b.addEventListener('click', () => {
+    const ok = (b.dataset.v === '1') === d.a;
+    $$('.opt', host).forEach(x => { x.disabled = true; if ((x.dataset.v === '1') === d.a) x.classList.add('ok'); });
+    if (!ok) b.classList.add('no');
+    const fb = $('.fb', host); fb.innerHTML = `<div class="why"><strong>${ok ? 'Correcto.' : 'Incorrecto.'}</strong> Es <b>${d.a ? 'verdadera' : 'falsa'}</b>. <span class="w"></span></div>` + (d.prog ? `<div class="rn-host" data-ex="${d.prog}" data-title="Ejecútalo para comprobarlo"></div>` : '');
+    $('.w', fb).textContent = d.w; const h = $('.rn-host', fb); if (h) mount(h);
+  }));
+}
+
+/* ---------- quiz ---------- */
+function mountQuiz(host) {
+  const Q = JSON.parse(host.dataset.q), L = 'ABCD';
+  let score = 0, done = 0; const list = $('[data-r=qlist]', host), fill = $('.fill', host), sc = $('.score', host), res = $('[data-r=qres]', host);
+  function build() {
+    list.innerHTML = ''; score = 0; done = 0; res.innerHTML = ''; upd();
+    Q.forEach((x, i) => {
+      const d = document.createElement('div'); d.className = 'qbox';
+      d.innerHTML = `<div class="qh">Pregunta ${i + 1} de ${Q.length} · ${esc(x.t)}</div><p style="margin:0;font-weight:500">${esc(x.q)}</p>${x.c ? `<pre class="static">${esc(x.c)}</pre>` : ''}<div class="opts"></div><div class="fb"></div>`;
+      const ops = $('.opts', d);
+      x.o.forEach((t, k) => { const b = document.createElement('button'); b.className = 'opt'; b.type = 'button'; b.innerHTML = `<b>${L[k]}</b><span>${esc(t)}</span>`;
+        b.onclick = () => { $$('button', ops).forEach((e, j) => { e.disabled = true; if (j === x.a) e.classList.add('ok'); }); const good = k === x.a; if (!good) b.classList.add('no'); else score++; done++; upd();
+          $('.fb', d).innerHTML = `<div class="why"><strong>${good ? 'Correcto.' : 'Incorrecto.'}</strong> ${esc(x.w)}${x.out ? `<pre class="static" style="margin-top:8px">${esc(x.out)}</pre>` : ''}</div>`; if (done === Q.length) finish(); };
+        ops.appendChild(b); });
+      list.appendChild(d);
+    });
+  }
+  function upd() { sc.textContent = score + ' / ' + Q.length; fill.style.width = (done / Q.length * 100) + '%'; }
+  function finish() {
+    const msg = score === Q.length ? 'Excelente: dominas lo básico de funciones.' : score >= 7 ? 'Muy bien. Repasa las preguntas que fallaste.' : score >= 4 ? 'Vas en camino. Revisa las explicaciones y vuelve a intentarlo.' : 'Repasa las secciones anteriores y vuelve a intentarlo.';
+    res.innerHTML = `<div class="res"><div class="big">${score}/${Q.length}</div><p style="margin:8px auto">${msg}</p><button class="btn pri" type="button" id="again">Intentar de nuevo</button></div>`;
+    $('#again', res).onclick = () => { build(); host.scrollIntoView({ behavior: 'smooth' }); }; res.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  build();
+}
+
+/* ---------- navegación ---------- */
+function nav() {
+  const links = $$('nav.side ol a'), secs = links.map(a => $(a.getAttribute('href')));
+  const io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id)); } }); }, { rootMargin: '-20% 0px -70% 0px' });
+  secs.forEach(s => s && io.observe(s));
+  const t = $('#toggleSol'); t.addEventListener('click', () => { const h = document.body.classList.toggle('hide-sol'); t.setAttribute('aria-pressed', h); t.textContent = h ? 'Mostrar resoluciones' : 'Ocultar resoluciones'; });
+  $('#firstEx').addEventListener('click', () => { const e = $('.ej'); if (e) e.scrollIntoView({ behavior: 'smooth' }); });
+}
+document.addEventListener('DOMContentLoaded', () => {
+  $$('.rn-host').forEach(mount); $$('.vf').forEach(mountVF); $$('.quiz').forEach(mountQuiz); nav();
+});
+})();
+
+</script>
+</body>
+</html>
